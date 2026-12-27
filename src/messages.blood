@@ -1,0 +1,13 @@
+/// High-level VK messages.send helpers.
+namespace bloodvk
+
+/// Send a text message with optional keyboard JSON, attachment string and random_id.
+pub fn send_text(c: Client, peer_id: i64, message: str, keyboard_json: Option<str> = .None, attachment: Option<str> = .None, random_id: Option<i64> = .None) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("peer_id", "${peer_id}"))
+    params.push(("message", message.clone()))
+    match random_id { .Some(v) => params.push(("random_id", "${v}")), .None => {} }
+    match keyboard_json { .Some(k) => params.push(("keyboard", k.clone())), .None => {} }
+    match attachment { .Some(a) => params.push(("attachment", a.clone())), .None => {} }
+    c.call("messages.send", params)?
+}

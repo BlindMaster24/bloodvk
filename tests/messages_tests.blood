@@ -1,0 +1,14 @@
+namespace bloodvk.tests
+
+test "VK send_text helper passes keyboard, attachment and random_id" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/messages.send", 200, r#"{"response":1}"#)
+        let c = bloodvk.Client.new("tok")
+        let kb = "{\"inline\":true}"
+        let _ = bloodvk.send_text(c, 2000000001i64, "hello", Option.Some(kb), Option.Some("photo-1_2"), Option.Some(99i64))?
+        let reqs = http.ClientStubCtrl.requests()
+        let u = reqs[0].url.clone()
+        assert u.contains("peer_id=2000000001") && u.contains("message=hello")
+        assert u.contains("random_id=99") && u.contains("attachment=photo-1_2") && u.contains("keyboard=")
+    }
+}
