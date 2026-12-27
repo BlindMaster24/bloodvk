@@ -1,0 +1,44 @@
+namespace bloodvk.tests
+
+test "VK long poll check parses updates and ts" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/wh1", 200, r#"{"ts":"10","updates":[{"type":"message_new","object":{}}]}"#)
+        let res = bloodvk.check_long_poll("https://lp.vk.com/wh1", "key1", "9", 25i64, 2i64)?
+        let ok = match res {
+            .Updates { ts, updates } => ts == "10" && updates.len() == 1u64,
+            _ => false,
+        }
+        assert ok
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0].url == "https://lp.vk.com/wh1?act=a_check&key=key1&ts=9&wait=25&mode=2"
+    }
+}
+
+test "VK long poll failed codes and server fetch" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/wh1", 200, r#"{"failed":2}"#)
+        let res = bloodvk.check_long_poll("https://lp.vk.com/wh1", "key1", "9", 25i64, 2i64)?
+        let ok = match res {
+            .Failed { code } => code == 2i64,
+            _ => false,
+        }
+        assert ok
+    }
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/groups.getLongPollServer", 200, r#"{"response":{"key":"k","server":"https://lp.vk.com/wh1","ts":"1"}}"#)
+        let c = bloodvk.Client.new("tok")
+        let srv = bloodvk.fetch_long_poll_server(c, 55i64)?
+        assert srv.key == "k" && srv.ts == "1"
+    }
+}
+
+test "VK long poll rejects non-JSON response" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/wh1", 200, "oops")
+        let ok = try { let _ = bloodvk.check_long_poll("https://lp.vk.com/wh1", "k", "1", 25i64, 2i64)?; false } catch { e => match e {
+            .BadResponse(_) => true,
+            _ => false,
+        } }
+        assert ok
+    }
+}

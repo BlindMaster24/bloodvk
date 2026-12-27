@@ -1,0 +1,57 @@
+/// VK Bots Long Poll server helpers.
+namespace bloodvk
+
+/// Outcome of one Long Poll check request.
+pub enum LongPollResult {
+    Updates { ts: str, updates: Vec<std.json.Value> }
+    Failed { code: i64 }
+}
+
+priv fn vk_field(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try { .Some(v.get(key)?) } catch { std.NotFound { .. } => .None }
+}
+
+/// Build a Long Poll a_check URL from server/key/ts/wait/mode.
+pub fn build_poll_url(server: str, key: str, ts: str, wait_seconds: i64, mode: i64) -> str {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("act", "a_check"))
+    params.push(("key", key.clone()))
+    params.push(("ts", ts.clone()))
+    params.push(("wait", "${wait_seconds}"))
+    params.push(("mode", "${mode}"))
+    "${server}?${encode_query(params)}"
+}
+
+/// Fetch Long Poll server key/server/ts for a community.
+pub fn fetch_long_poll_server(c: Client, group_id: i64) -> bloodvk.types.GroupsLongPollServer needs { http.Client } fails { VkClientError } {
+    let resp = groups_get_long_poll_server(c, group_id)?
+    resp.response
+}
+
+/// Perform one Long Poll check; parse updates or a failed code (1/2/3 need server refresh).
+pub fn check_long_poll(server: str, key: str, ts: str, wait_seconds: i64, mode: i64) -> LongPollResult needs { http.Client } fails { VkClientError } {
+    let url = build_poll_url(server, key, ts, wait_seconds, mode)
+    let timeout = http.ClientTimeout { connect_ms: 10_000u64, headers_ms: 30_000u64, total_ms: 60_000u64, idle_ms: 30_000u64 }
+    let req = http.ClientRequest.get(url).with_timeout(timeout).with_max_response_bytes(8_388_608u64)
+    let req2 = try { req.with_header("Accept", "application/json")? } catch { _ => fail VkClientError.BadResponse("invalid header") }
+    let resp = try { http.Client.execute(req2)? } catch { e => fail VkClientError.Transport(e) }
+    let body = try { std.text.from_utf8_slice(resp.body)? } catch { _ => fail VkClientError.BadResponse("response body is not UTF-8") }
+    let root = try { std.json.Value.parse(body)? } catch { _ => fail VkClientError.BadResponse("response body is not JSON") }
+    match vk_field(root.clone(), "failed") {
+        .Some(f) => {
+            let code = f.as_i64() ?? 0i64
+            return LongPollResult.Failed { code }
+        }
+        .None => {}
+    }
+    let new_ts = match vk_field(root.clone(), "ts") { .Some(t) => t.as_str() ?? ts.clone(), .None => ts.clone() }
+    let updates: Vec<std.json.Value> = Vec.new()
+    match vk_field(root, "updates") {
+        .Some(u) => match u {
+            .List { items } => { for i in 0..items.len() { updates.push(items[i].clone()) } }
+            _ => {}
+        },
+        .None => {}
+    }
+    LongPollResult.Updates { ts: new_ts, updates }
+}
