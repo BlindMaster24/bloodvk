@@ -1,0 +1,149 @@
+/// VK bot event dispatcher: middleware chain, typed message handlers, generic update handlers, FSM and actions.
+namespace bloodvk.dispatcher
+
+pub struct MessageHandler {
+    pub filter: bloodvk.filters.MessageFilter
+    pub handler: fn(bloodvk.core.EventContext, bloodvk.events.MessageEvent) -> bloodvk.core.HandlerOutput
+}
+pub struct UpdateHandler {
+    pub filter: bloodvk.filters.BasicFilter<bloodvk.events.UpdateEnvelope>
+    pub handler: fn(bloodvk.core.EventContext, bloodvk.events.UpdateEnvelope) -> bloodvk.core.HandlerOutput
+}
+pub struct Dispatcher {
+    pub middlewares: Vec<fn(bloodvk.core.EventContext, bloodvk.events.UpdateEnvelope) -> bloodvk.core.MiddlewareOutcome>
+    pub message_handlers: Vec<MessageHandler>
+    pub update_handlers: Vec<UpdateHandler>
+    pub fsm_strategy: bloodvk.fsm.FsmStrategy = .UserInChat
+}
+pub fn Dispatcher.new() -> Dispatcher {
+    Dispatcher { middlewares: Vec.new(), message_handlers: Vec.new(), update_handlers: Vec.new(), fsm_strategy: .UserInChat }
+}
+pub fn Dispatcher.use_middleware(mut d: Dispatcher, mw: fn(bloodvk.core.EventContext, bloodvk.events.UpdateEnvelope) -> bloodvk.core.MiddlewareOutcome) {
+    d.middlewares.push(mw)
+}
+pub fn Dispatcher.on_message(mut d: Dispatcher, filter: bloodvk.filters.MessageFilter, handler: fn(bloodvk.core.EventContext, bloodvk.events.MessageEvent) -> bloodvk.core.HandlerOutput) {
+    d.message_handlers.push(MessageHandler { filter: filter.clone(), handler })
+}
+pub fn Dispatcher.on_update(mut d: Dispatcher, filter: bloodvk.filters.BasicFilter<bloodvk.events.UpdateEnvelope>, handler: fn(bloodvk.core.EventContext, bloodvk.events.UpdateEnvelope) -> bloodvk.core.HandlerOutput) {
+    d.update_handlers.push(UpdateHandler { filter: filter.clone(), handler })
+}
+
+@derive(std.Show, std.Eq)
+pub struct DispatchReport {
+    pub event_type: str
+    pub handled: bool
+    pub actions_run: u64
+}
+
+priv fn apply_fsm(key: bloodvk.fsm.FsmKey, mut ctx: bloodvk.core.EventContext, change: bloodvk.fsm.FsmChange) -> () needs { bloodvk.fsm.FsmStorage } fails { bloodvk.fsm.FsmError } {
+    match change {
+        .Keep => {}
+        .SetState { state } => {
+            bloodvk.fsm.FsmStorage.set_state(key, Option.Some(state.clone()))?
+            ctx.state = Option.Some(state.clone())
+        }
+        .ClearState => {
+            bloodvk.fsm.FsmStorage.set_state(key, Option.None)?
+            ctx.state = Option.None
+        }
+        .SetData { field, value } => {
+            bloodvk.fsm.FsmStorage.set_data(key, field.clone(), value.clone())?
+            ctx.fsm_data.insert(field.clone(), value.clone())
+        }
+        .ClearData => {
+            bloodvk.fsm.FsmStorage.clear_data(key)?
+            ctx.fsm_data = Map.new<str, std.json.Value>()
+        }
+    }
+}
+
+priv fn run_actions(c: bloodvk.Client, actions: Vec<bloodvk.core.Action>) -> u64 needs { http.Client } fails { bloodvk.VkClientError } {
+    let count: u64 = 0u64
+    for i in 0..actions.len() {
+        match actions[i].clone() {
+            .SendMessage { peer_id, message } => {
+                let params: Vec<(str, str)> = Vec.new()
+                params.push(("peer_id", "${peer_id}"))
+                params.push(("message", message.clone()))
+                let _ = c.call("messages.send", params)?
+                count += 1u64
+            }
+        }
+    }
+    count
+}
+
+pub fn Dispatcher.dispatch(d: Dispatcher, c: bloodvk.Client, value: std.json.Value) -> DispatchReport needs { http.Client, bloodvk.fsm.FsmStorage } fails { bloodvk.VkClientError, bloodvk.fsm.FsmError } {
+    let env = match bloodvk.events.parse_update(value) {
+        .Some(e) => e,
+        .None => return DispatchReport { event_type: "", handled: false, actions_run: 0u64 },
+    }
+    let uid: Option<i64> = .None
+    let pid: Option<i64> = .None
+    match bloodvk.events.as_message(env.clone()) {
+        .Some(msg) => {
+            if msg.peer_id != 0i64 { pid = .Some(msg.peer_id) }
+            if msg.from_id != 0i64 { uid = .Some(msg.from_id) }
+        }
+        .None => {
+            if env.event_type == "message_allow" || env.event_type == "message_deny" {
+                let u = bloodvk.events.object_i64(env.object.clone(), "user_id")
+                if u != 0i64 { uid = .Some(u) }
+            }
+        }
+    }
+    let key = bloodvk.fsm.key_for(d.fsm_strategy, pid ?? 0i64, uid ?? 0i64)
+    let rec = bloodvk.fsm.load_record(key)?
+    let ctx = bloodvk.core.EventContext {
+        event_type: env.event_type.clone(),
+        group_id: env.group_id,
+        event_id: env.event_id.clone(),
+        user_id: uid,
+        peer_id: pid,
+        state: rec.state.clone(),
+        fsm_data: rec.data.clone(),
+        data: Map.new<str, std.json.Value>(),
+    }
+    for i in 0..d.middlewares.len() {
+        let mw = d.middlewares[i]
+        match mw(ctx, env) {
+            .Continue { ctx: next } => { ctx = next.clone() }
+            .Stop => { return DispatchReport { event_type: env.event_type.clone(), handled: false, actions_run: 0u64 } }
+        }
+    }
+    let actions_run: u64 = 0u64
+    let handled: bool = false
+    match bloodvk.events.as_message(env.clone()) {
+        .Some(msg) => {
+            for i in 0..d.message_handlers.len() {
+                let f = d.message_handlers[i].filter.clone()
+                let h = d.message_handlers[i].handler
+                if bloodvk.filters.matches_message(f, ctx, msg) {
+                    let out = h(ctx.clone(), msg)
+                    let skip = match out.result { .Continue => true, _ => false }
+                    if !skip {
+                        apply_fsm(key, mut ctx, out.fsm)?
+                        actions_run += run_actions(c, out.actions)?
+                        handled = true
+                        match out.result { .Stop => break, _ => {} }
+                    }
+                }
+            }
+        }
+        .None => {}
+    }
+    for i in 0..d.update_handlers.len() {
+        let f = d.update_handlers[i].filter.clone()
+        let h = d.update_handlers[i].handler
+        if bloodvk.filters.matches_basic(f, ctx, env) {
+            let out = h(ctx.clone(), env)
+            let skip = match out.result { .Continue => true, _ => false }
+            if !skip {
+                apply_fsm(key, mut ctx, out.fsm)?
+                actions_run += run_actions(c, out.actions)?
+                handled = true
+            }
+        }
+    }
+    DispatchReport { event_type: env.event_type.clone(), handled, actions_run }
+}

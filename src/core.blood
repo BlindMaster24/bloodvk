@@ -1,0 +1,50 @@
+/// Shared dispatch context, middleware and handler output types for VK bots.
+namespace bloodvk.core
+
+pub struct EventContext {
+    pub event_type: str
+    pub group_id: i64
+    pub event_id: str
+    pub user_id: Option<i64> = .None
+    pub peer_id: Option<i64> = .None
+    pub state: Option<str> = .None
+    pub fsm_data: Map<str, std.json.Value> = Map.new<str, std.json.Value>()
+    pub data: Map<str, std.json.Value> = Map.new<str, std.json.Value>()
+}
+
+@derive(std.Eq, Copy)
+pub enum HandlerResult {
+    Continue
+    Handled
+    Stop
+}
+
+pub enum Action {
+    SendMessage { peer_id: i64, message: str }
+}
+
+pub struct HandlerOutput {
+    pub result: HandlerResult
+    pub fsm: bloodvk.fsm.FsmChange
+    pub actions: Vec<Action>
+}
+
+pub fn HandlerOutput.handled() -> HandlerOutput {
+    HandlerOutput { result: HandlerResult.Handled, fsm: bloodvk.fsm.FsmChange.Keep, actions: Vec.new() }
+}
+pub fn HandlerOutput.skip() -> HandlerOutput {
+    HandlerOutput { result: HandlerResult.Continue, fsm: bloodvk.fsm.FsmChange.Keep, actions: Vec.new() }
+}
+pub fn HandlerOutput.text(peer_id: i64, message: str) -> HandlerOutput {
+    let actions: Vec<Action> = Vec.new()
+    actions.push(Action.SendMessage { peer_id, message: message.clone() })
+    HandlerOutput { result: HandlerResult.Handled, fsm: bloodvk.fsm.FsmChange.Keep, actions }
+}
+pub fn HandlerOutput.with_fsm(out: HandlerOutput, change: bloodvk.fsm.FsmChange) -> HandlerOutput {
+    HandlerOutput { result: out.result, fsm: change.clone(), actions: out.actions.clone() }
+}
+
+pub enum MiddlewareOutcome {
+    Continue { ctx: EventContext }
+    Stop
+}

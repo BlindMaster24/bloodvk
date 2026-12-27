@@ -1,0 +1,83 @@
+/// VK Long Poll / Callback API update envelope parsing and typed message events.
+namespace bloodvk.events
+
+pub struct UpdateEnvelope {
+    pub event_type: str
+    pub group_id: i64
+    pub event_id: str
+    pub object: std.json.Value
+    pub raw: std.json.Value
+}
+
+pub struct MessageEvent {
+    pub event_type: str
+    pub message_id: i64
+    pub peer_id: i64
+    pub from_id: i64
+    pub date: i64
+    pub text: Option<str> = .None
+    pub payload: Option<str> = .None
+    pub raw_message: std.json.Value
+}
+
+pub fn field(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try { .Some(v.get(key)?) } catch { std.NotFound { .. } => .None }
+}
+
+fn opt_str(v: std.json.Value, key: str) -> Option<str> {
+    match field(v, key) {
+        .Some(x) => x.as_str(),
+        .None => Option<str>.None,
+    }
+}
+
+fn opt_i64(v: std.json.Value, key: str) -> i64 {
+    match field(v, key) {
+        .Some(x) => x.as_i64() ?? 0i64,
+        .None => 0i64,
+    }
+}
+
+/// Parse a Long Poll event object; requires type, group_id and object.
+pub fn parse_update(value: std.json.Value) -> Option<UpdateEnvelope> {
+    if !value.is_object() { return Option<UpdateEnvelope>.None }
+    let event_type = match opt_str(value.clone(), "type") { .Some(t) => t.clone(), .None => "" }
+    if event_type.len() == 0u64 { return Option<UpdateEnvelope>.None }
+    let group_id = opt_i64(value.clone(), "group_id")
+    let event_id = match opt_str(value.clone(), "event_id") { .Some(s) => s.clone(), .None => "" }
+    let object = match field(value.clone(), "object") { .Some(o) => o.clone(), .None => std.json.Value.Null }
+    .Some(UpdateEnvelope { event_type: event_type.clone(), group_id, event_id, object, raw: value.clone() })
+}
+
+/// Build a typed MessageEvent for message_new/message_reply/message_edit envelopes.
+pub fn as_message(env: UpdateEnvelope) -> Option<MessageEvent> {
+    if env.event_type != "message_new" && env.event_type != "message_reply" && env.event_type != "message_edit" {
+        return Option<MessageEvent>.None
+    }
+    let msg = match field(env.object.clone(), "message") { .Some(m) => m.clone(), .None => env.object.clone() }
+    if !msg.is_object() { return Option<MessageEvent>.None }
+    let message_id = opt_i64(msg.clone(), "id")
+    let peer_id = opt_i64(msg.clone(), "peer_id")
+    let from_id = opt_i64(msg.clone(), "from_id")
+    let date = opt_i64(msg.clone(), "date")
+    let text = opt_str(msg.clone(), "text")
+    let payload: Option<str> = match field(msg.clone(), "payload") {
+        .Some(p) => {
+            let as_s: Option<str> = match p.as_str() {
+                .Some(s) => Option.Some(s.clone()),
+                .None => Option.None,
+            }
+            match as_s {
+                .Some(s) => Option.Some(s.clone()),
+                .None => Option.Some(std.json.encode(p)),
+            }
+        }
+        .None => Option<str>.None,
+    }
+    .Some(MessageEvent { event_type: env.event_type.clone(), message_id, peer_id, from_id, date, text, payload, raw_message: msg })
+}
+
+/// Parse an integer id inside an object field (used for message_allow/deny and similar events).
+pub fn object_i64(object: std.json.Value, key: str) -> i64 {
+    opt_i64(object, key)
+}

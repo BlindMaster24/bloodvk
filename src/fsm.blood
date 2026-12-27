@@ -1,0 +1,94 @@
+/// VK bot FSM storage contract, keys and in-memory storage.
+namespace bloodvk.fsm
+
+@derive(std.Eq, Copy, std.Show)
+pub enum FsmStrategy {
+    UserInChat
+    Chat
+    User
+}
+
+@derive(std.Eq, Copy, std.Show)
+pub struct FsmKey {
+    pub peer_id: i64
+    pub user_id: i64
+    pub strategy_tag: i64 = 0
+}
+pub fn FsmKey.text(k: FsmKey) -> str {
+    "${k.strategy_tag}:${k.peer_id}:${k.user_id}"
+}
+pub struct FsmRecord {
+    pub state: Option<str> = .None
+    pub data: Map<str, std.json.Value> = Map.new<str, std.json.Value>()
+}
+@derive(std.Show, std.Eq)
+pub struct FsmError {
+    pub detail: str
+}
+pub shareable service FsmStorage default bloodvk.fsm.MemoryStorage {
+    fn load(key: FsmKey) -> Option<FsmRecord> fails { FsmError }
+    fn save(key: FsmKey, record: FsmRecord) fails { FsmError }
+    fn clear(key: FsmKey) fails { FsmError }
+    fn set_state(key: FsmKey, state: Option<str>) fails { FsmError }
+    fn set_data(key: FsmKey, field: str, value: std.json.Value) fails { FsmError }
+    fn clear_data(key: FsmKey) fails { FsmError }
+}
+pub fn key_for(strategy: FsmStrategy, peer_id: i64, user_id: i64) -> FsmKey {
+    match strategy {
+        .UserInChat => FsmKey { peer_id, user_id, strategy_tag: 1i64 },
+        .Chat => FsmKey { peer_id, user_id: 0i64, strategy_tag: 2i64 },
+        .User => FsmKey { peer_id: 0i64, user_id, strategy_tag: 3i64 },
+    }
+}
+pub fn load_record(key: FsmKey) -> FsmRecord needs { FsmStorage } fails { FsmError } {
+    match FsmStorage.load(key)? {
+        .Some(r) => r,
+        .None => FsmRecord {},
+    }
+}
+pub enum FsmChange {
+    Keep
+    SetState { state: str }
+    ClearState
+    SetData { field: str, value: std.json.Value }
+    ClearData
+}
+pub layer MemoryStorage: FsmStorage {
+    let store: std.sync.Shared<std.sync.Mutex<Map<str, FsmRecord>>> = std.sync.Shared.new_mutex<Map<str, FsmRecord>>(Map.new<str, FsmRecord>())
+    fn load(key: FsmKey) -> Option<FsmRecord> fails { FsmError } {
+        let name = key.text()
+        std.sync.Shared.with_mutex<Map<str, FsmRecord>, Option<FsmRecord>>(store, { m => m.lookup(name) })
+    }
+    fn save(key: FsmKey, record: FsmRecord) fails { FsmError } {
+        let name = key.text()
+        std.sync.Shared.with_mutex<Map<str, FsmRecord>, ()>(store, { mut m => m.insert(name, record.clone()) })
+    }
+    fn clear(key: FsmKey) fails { FsmError } {
+        let name = key.text()
+        std.sync.Shared.with_mutex<Map<str, FsmRecord>, ()>(store, { mut m => { let _ = m.remove(name) } })
+    }
+    fn set_state(key: FsmKey, state: Option<str>) fails { FsmError } {
+        let name = key.text()
+        std.sync.Shared.with_mutex<Map<str, FsmRecord>, ()>(store, { mut m => {
+            let rec = m.lookup(name) ?? FsmRecord {}
+            rec.state = state.clone()
+            m.insert(name, move rec)
+        } })
+    }
+    fn set_data(key: FsmKey, field: str, value: std.json.Value) fails { FsmError } {
+        let name = key.text()
+        std.sync.Shared.with_mutex<Map<str, FsmRecord>, ()>(store, { mut m => {
+            let rec = m.lookup(name) ?? FsmRecord {}
+            rec.data.insert(field.clone(), value.clone())
+            m.insert(name, move rec)
+        } })
+    }
+    fn clear_data(key: FsmKey) fails { FsmError } {
+        let name = key.text()
+        std.sync.Shared.with_mutex<Map<str, FsmRecord>, ()>(store, { mut m => {
+            let rec = m.lookup(name) ?? FsmRecord {}
+            rec.data = Map.new<str, std.json.Value>()
+            m.insert(name, move rec)
+        } })
+    }
+}

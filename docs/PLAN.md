@@ -15,9 +15,9 @@ Status legend: [x] done, [~] in progress, [ ] pending.
 
 ## Phase 3 — Community bots: Long Poll and Callback
 - [ ] 3.1 groups.getLongPollServer/getLongPollSettings/setLongPollSettings wrappers.
-- [ ] 3.2 Long Poll event models (message_new/reply/edit/allow/deny, message_typing_state, wall_post_new, group_join/leave, photo_new, like_add/remove, market_order_new, poll_vote_new, etc.) and ts/key/session refresh on failed=1/2/3.
+- [~] 3.2 UpdateEnvelope for Long Poll/Callback events + typed MessageEvent for message_new/reply/edit + object_i64 helpers; remaining VK event models and ts/key refresh loop pending.
 - [ ] 3.3 Callback API webhook: verification code, secret check, event parsing, confirmation response.
-- [ ] 3.4 Dispatcher: typed handlers, filters (event type, payload, command, attachments), middleware chain, context, skip/stop.
+- [~] 3.4 Dispatcher core: middleware chain, typed message handlers, generic update handlers, filters (Command/TextContains/Payload/PayloadPrefix/State/Custom), EventContext, Action.SendMessage via messages.send, FSM MemoryStorage persistence; 5 tests; attachments filters/scenes/state middleware pending.
 
 ## Phase 4 — Messaging utilities
 - [ ] 4.1 Keyboards (inline, reply, one_time, keyboard buttons) and button payload/url/location/vkpay/callback builders.

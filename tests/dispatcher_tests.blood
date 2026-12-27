@@ -1,0 +1,86 @@
+namespace bloodvk.tests
+
+priv fn vkd_msg_json(text: str) -> str {
+    "{\"type\":\"message_new\",\"object\":{\"message\":{\"date\":1700000000,\"from_id\":7,\"id\":1,\"peer_id\":2000000001,\"text\":\"${text}\"},\"client_info\":{}},\"group_id\":42,\"event_id\":\"ev1\",\"v\":\"5.199\"}"
+}
+
+priv fn vkd_allow_json() -> str {
+    r#"{"type":"message_allow","object":{"user_id":7,"key":"k"},"group_id":42,"event_id":"ev2","v":"5.199"}"#
+}
+
+priv fn vkd_on_start(_ctx: bloodvk.core.EventContext, ev: bloodvk.events.MessageEvent) -> bloodvk.core.HandlerOutput {
+    let out = bloodvk.core.HandlerOutput.text(ev.peer_id, "pong")
+    bloodvk.core.HandlerOutput.with_fsm(out, bloodvk.fsm.FsmChange.SetState { state: "greeted" })
+}
+
+priv fn vkd_on_allow(_ctx: bloodvk.core.EventContext, _env: bloodvk.events.UpdateEnvelope) -> bloodvk.core.HandlerOutput {
+    bloodvk.core.HandlerOutput.handled()
+}
+
+priv fn vkd_stop_mw(_ctx: bloodvk.core.EventContext, _env: bloodvk.events.UpdateEnvelope) -> bloodvk.core.MiddlewareOutcome {
+    bloodvk.core.MiddlewareOutcome.Stop
+}
+
+test "VK events parse message_new and message_allow envelopes" {
+    let env = bloodvk.events.parse_update(std.json.Value.parse(vkd_msg_json("/start"))?) ?? return
+    assert env.event_type == "message_new" && env.group_id == 42i64
+    let msg = bloodvk.events.as_message(env) ?? return
+    assert msg.message_id == 1i64 && msg.peer_id == 2000000001i64 && msg.from_id == 7i64
+    assert msg.text is .Some("/start")
+    assert bloodvk.events.as_message(bloodvk.events.parse_update(std.json.Value.parse(vkd_allow_json())?) ?? return) is .None
+}
+
+test "VK filters match command, text, payload and state" {
+    let raw = std.json.Value.parse(r#"{"id":1,"peer_id":2,"from_id":3,"date":4,"text":"/go now","payload":"btn:1"}"#)?
+    let msg = bloodvk.events.MessageEvent { event_type: "message_new", message_id: 1i64, peer_id: 2i64, from_id: 3i64, date: 4i64, text: Option.Some("/go now"), payload: Option.Some("btn:1"), raw_message: raw }
+    let ctx = bloodvk.core.EventContext { event_type: "message_new", group_id: 1i64, event_id: "e", state: Option.Some("s1") }
+    assert bloodvk.filters.matches_message(bloodvk.filters.MessageFilter.Command { name: "go" }, ctx, msg) == true
+    assert bloodvk.filters.matches_message(bloodvk.filters.MessageFilter.Command { name: "stop" }, ctx, msg) == false
+    assert bloodvk.filters.matches_message(bloodvk.filters.MessageFilter.PayloadPrefix { prefix: "btn:" }, ctx, msg) == true
+    assert bloodvk.filters.matches_message(bloodvk.filters.MessageFilter.TextContains { needle: "now" }, ctx, msg) == true
+    assert bloodvk.filters.matches_message(bloodvk.filters.MessageFilter.State { state: "s1" }, ctx, msg) == true
+}
+
+test "VK dispatcher routes command, sends message and saves FSM state" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), bloodvk.fsm.MemoryStorage } {
+        http.ClientStubCtrl.on_get("/method/messages.send", 200, r#"{"response":1}"#)
+        let c = bloodvk.Client.new("tok")
+        let d = bloodvk.dispatcher.Dispatcher.new()
+        d.on_message(bloodvk.filters.MessageFilter.Command { name: "start" }, vkd_on_start)
+        let report = d.dispatch(c, std.json.Value.parse(vkd_msg_json("/start hello"))?)?
+        assert report.event_type == "message_new"
+        assert report.handled == true && report.actions_run == 1u64
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0].url == "https://api.vk.com/method/messages.send?access_token=tok&v=5.199&peer_id=2000000001&message=pong"
+        let key = bloodvk.fsm.key_for(bloodvk.fsm.FsmStrategy.UserInChat, 2000000001i64, 7i64)
+        let rec = bloodvk.fsm.load_record(key)?
+        assert rec.state is .Some("greeted")
+    }
+}
+
+test "VK generic update handler and middleware stop" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), bloodvk.fsm.MemoryStorage } {
+        let c = bloodvk.Client.new("tok")
+        let d = bloodvk.dispatcher.Dispatcher.new()
+        d.on_update(bloodvk.filters.BasicFilter.Any, vkd_on_allow)
+        let report = d.dispatch(c, std.json.Value.parse(vkd_allow_json())?)?
+        assert report.event_type == "message_allow" && report.handled == true
+        let d2 = bloodvk.dispatcher.Dispatcher.new()
+        d2.use_middleware(vkd_stop_mw)
+        d2.on_update(bloodvk.filters.BasicFilter.Any, vkd_on_allow)
+        let r2 = d2.dispatch(c, std.json.Value.parse(vkd_allow_json())?)?
+        assert r2.handled == false
+    }
+}
+
+test "VK FSM MemoryStorage stores and clears records" {
+    provide { bloodvk.fsm.MemoryStorage } {
+        let key = bloodvk.fsm.key_for(bloodvk.fsm.FsmStrategy.Chat, 10i64, 20i64)
+        bloodvk.fsm.FsmStorage.set_state(key, Option.Some("form"))?
+        bloodvk.fsm.FsmStorage.set_data(key, "x", std.json.Value.parse("1")?)?
+        let rec = bloodvk.fsm.load_record(key)?
+        assert rec.state is .Some("form") && rec.data.len() == 1u64
+        bloodvk.fsm.FsmStorage.clear(key)?
+        assert (bloodvk.fsm.load_record(key)?).state is .None
+    }
+}

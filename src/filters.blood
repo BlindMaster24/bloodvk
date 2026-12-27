@@ -1,0 +1,76 @@
+/// Filters for VK bot events.
+namespace bloodvk.filters
+
+pub enum BasicFilter<T> {
+    Any
+    State { state: str }
+    Custom { func: fn(bloodvk.core.EventContext, T) -> bool }
+}
+
+pub fn matches_basic<T>(filter: BasicFilter<T>, ctx: bloodvk.core.EventContext, ev: T) -> bool {
+    match filter {
+        .Any => true
+        .State { state } => match ctx.state.clone() {
+            .Some(cur) => cur == state,
+            .None => false,
+        }
+        .Custom { func } => func(ctx, ev),
+    }
+}
+
+pub enum MessageFilter {
+    Any
+    Command { name: str }
+    TextContains { needle: str }
+    Payload { data: str }
+    PayloadPrefix { prefix: str }
+    State { state: str }
+    Custom { func: fn(bloodvk.core.EventContext, bloodvk.events.MessageEvent) -> bool }
+}
+
+priv fn command_name(text: str) -> Option<str> {
+    if !text.starts_with("/") { return Option<str>.None }
+    let out = std.bytes.Bytes.new()
+    let i: u64 = 1u64
+    let n = text.len()
+    while i < n {
+        let b = text.byte(i)
+        if b == ' ' || b == '\n' || b == '\t' { break }
+        if b == '@' { break }
+        out.push_byte(b)
+        i += 1u64
+    }
+    let name = out.to_str() ?? ""
+    if name.len() == 0u64 { return Option<str>.None }
+    .Some(name)
+}
+
+pub fn matches_message(filter: MessageFilter, ctx: bloodvk.core.EventContext, ev: bloodvk.events.MessageEvent) -> bool {
+    match filter {
+        .Any => true
+        .Command { name } => match ev.text.clone() {
+            .Some(t) => match command_name(t) {
+                .Some(c) => c == name,
+                .None => false,
+            }
+            .None => false,
+        }
+        .TextContains { needle } => match ev.text.clone() {
+            .Some(t) => t.contains(needle),
+            .None => false,
+        }
+        .Payload { data } => match ev.payload.clone() {
+            .Some(p) => p == data,
+            .None => false,
+        }
+        .PayloadPrefix { prefix } => match ev.payload.clone() {
+            .Some(p) => p.starts_with(prefix),
+            .None => false,
+        }
+        .State { state } => match ctx.state.clone() {
+            .Some(cur) => cur == state,
+            .None => false,
+        }
+        .Custom { func } => func(ctx, ev),
+    }
+}
