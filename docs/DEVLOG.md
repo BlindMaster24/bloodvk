@@ -17,3 +17,4 @@
 - Added send_reply helper (reply_to); 1 test (41 total); README feature summary updated.
 - Added button_text reply keyboard button builder; 1 test (42 total).
 - Added event helpers message_text/has_payload/payload_text; 1 test (43 total).
+- Added button_open_app keyboard builder; 1 test (44 total).

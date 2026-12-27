@@ -95,3 +95,8 @@ pub fn join_attachments(items: Vec<str>) -> str {
 pub fn button_text(label: str, payload: Option<str> = .None) -> VkButton {
     VkButton { action: VkButtonAction { type: "text", label: Option.Some(label.clone()), payload: payload.clone() } }
 }
+
+/// Keyboard button that opens a VK mini app.
+pub fn button_open_app(label: str, app_id: i64, owner_id: i64, hash: Option<str> = .None) -> VkButton {
+    VkButton { action: VkButtonAction { type: "open_app", label: Option.Some(label.clone()), app_id: Option.Some(app_id), owner_id: Option.Some(owner_id), hash: hash.clone() } }
+}

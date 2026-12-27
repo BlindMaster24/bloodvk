@@ -1,0 +1,11 @@
+namespace bloodvk.tests
+
+test "VK button_open_app encodes app fields" {
+    let b = bloodvk.button_open_app("App", 123i64, 456i64, Option.None)
+    let kb = bloodvk.inline_keyboard()
+    let row: Vec<bloodvk.VkButton> = Vec.new()
+    row.push(b)
+    bloodvk.keyboard_add_row(mut kb, row)
+    let j = bloodvk.render_keyboard(kb)
+    assert j.contains("\"type\":\"open_app\"") && j.contains("\"app_id\":123") && j.contains("\"owner_id\":456")
+}
