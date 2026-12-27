@@ -9,8 +9,8 @@ Status legend: [x] done, [~] in progress, [ ] pending.
 - [~] 1.4 JSON roundtrip tests for long-poll server object, user optional fields, enum wire names, request structs and 13-method catalog (5 tests) plus hello (1 test).
 
 ## Phase 2 — Transport and API client
-- [ ] 2.1 HTTP client on pkg/http with access_token handling, API version param, token redaction.
-- [ ] 2.2 VkError mapping (error_code, error_msg, request_params, captcha), execute batching, rate-limit backoff/retry policy.
+- [~] 2.1 HTTP client core on pkg/http: method URL, access_token+v=5.199 query, percent-encoded params, timeouts; typed groups.getLongPollServer/users.get; token redaction/error msgs and rate backoff pending.
+- [~] 2.2 VkClientError enum (Api code/message/captcha_sid, Transport, BadResponse, Decode), error envelope parsing from HTTP 200; execute batching/backoff pending.
 - [ ] 2.3 Typed Client/call helpers for core sections: users, groups, messages, photos, docs, boards, wall, friends, likes.
 
 ## Phase 3 — Community bots: Long Poll and Callback

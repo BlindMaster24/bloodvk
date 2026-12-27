@@ -3,5 +3,5 @@ Package {
     name: "bloodvk.examples"
     version: "0.1.0"
     entry: "bloodvk.examples.hello.main"
-    deps: [Dep { name: "bloodvk" }]
+    deps: [Dep { name: "bloodvk", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }]
 }

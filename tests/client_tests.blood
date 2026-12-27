@@ -1,0 +1,63 @@
+namespace bloodvk.tests
+
+test "VK client calls groups.getLongPollServer with token and version" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/groups.getLongPollServer", 200, r#"{"response":{"key":"k","server":"https://lp.vk.com/wh1","ts":"9"}}"#)
+        let c = bloodvk.Client.new("tok123")
+        let res = bloodvk.groups_get_long_poll_server(c, 123i64)?
+        assert res.response.key == "k"
+        assert res.response.ts == "9"
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0].url == "https://api.vk.com/method/groups.getLongPollServer?access_token=tok123&v=5.199&group_id=123"
+    }
+}
+
+test "VK client parses error envelope from HTTP 200" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/users.get", 200, r#"{"error":{"error_code":5,"error_msg":"User authorization failed","captcha_sid":"17"}}"#)
+        let c = bloodvk.Client.new("tok")
+        let params: Vec<(str, str)> = Vec.new()
+        let ok = try { let _ = bloodvk.Client.call(c, "users.get", params)?; false } catch { e => match e {
+            .Api { code, message, captcha_sid } => code == 5i64 && message == "User authorization failed" && captcha_sid is .Some(_),
+            _ => false,
+        } }
+        assert ok
+    }
+}
+
+test "VK client rejects non-JSON responses" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/users.get", 200, "<html>not json</html>")
+        let c = bloodvk.Client.new("tok")
+        let params: Vec<(str, str)> = Vec.new()
+        let ok = try { let _ = bloodvk.Client.call(c, "users.get", params)?; false } catch { e => match e {
+            .BadResponse(_) => true,
+            _ => false,
+        } }
+        assert ok
+    }
+}
+
+test "VK users_get encodes ids and fields arrays" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/users.get", 200, r#"{"response":[]}"#)
+        let c = bloodvk.Client.new("tok")
+        let ids: Vec<i64> = Vec.new()
+        ids.push(1i64)
+        ids.push(2i64)
+        let fields: Vec<str> = Vec.new()
+        fields.push("first_name_nom")
+        let res = bloodvk.users_get(c, ids, fields, "Nom")?
+        assert res.response.len() == 0u64
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0].url.contains("user_ids=1%2C2")
+        assert reqs[0].url.contains("fields=first_name_nom")
+        assert reqs[0].url.contains("name_case=Nom")
+    }
+}
+
+test "VK query helpers percent-encode" {
+    let p: Vec<(str, str)> = Vec.new()
+    p.push(("q", "a b&c"))
+    assert bloodvk.with_query("/x", p) == "/x?q=a%20b%26c"
+}

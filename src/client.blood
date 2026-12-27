@@ -1,0 +1,156 @@
+/// VK API HTTP client core (method calls, query encoding, error parsing).
+namespace bloodvk
+
+/// Error returned by VK API client calls.
+@derive(std.Show)
+pub enum VkClientError {
+    /// VK answered with an error object.
+    Api { code: i64, message: str, captcha_sid: Option<str> }
+    /// Transport failed before a usable HTTP response arrived.
+    Transport(http.ClientError)
+    /// Response body was not valid JSON or HTTP status was an error.
+    BadResponse(str)
+    /// Typed result could not be decoded.
+    Decode(str)
+}
+
+/// VK API client configuration.
+@derive(std.Show)
+pub struct ClientConfig {
+    pub base_url: str = "https://api.vk.com/method"
+    pub api_version: str = "5.199"
+    pub connect_timeout_ms: u64 = 10_000
+    pub headers_timeout_ms: u64 = 30_000
+    pub total_timeout_ms: u64 = 60_000
+    pub idle_timeout_ms: u64 = 30_000
+    pub max_response_bytes: u64 = 8_388_608
+}
+
+/// VK API client.
+pub struct Client {
+    pub config: ClientConfig
+    pub token: str
+}
+
+pub fn Client.new(token: str) -> Client {
+    Client { config: ClientConfig { base_url: "https://api.vk.com/method", api_version: "5.199", connect_timeout_ms: 10_000u64, headers_timeout_ms: 30_000u64, total_timeout_ms: 60_000u64, idle_timeout_ms: 30_000u64, max_response_bytes: 8_388_608u64 }, token: token.clone() }
+}
+
+pub fn Client.with_config(token: str, config: ClientConfig) -> Client {
+    Client { config: config.clone(), token: token.clone() }
+}
+
+pub fn percent_encode(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let hex = "0123456789ABCDEF"
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        let safe = (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '-' || b == '_' || b == '.' || b == '~'
+        if safe {
+            out.push_byte(b)
+        } else {
+            out.push_byte('%')
+            out.push_byte(hex.byte((b >> 4u8).to_u64()))
+            out.push_byte(hex.byte((b & 15u8).to_u64()))
+        }
+    }
+    out.to_str() ?? s.clone()
+}
+
+/// Encode name/value pairs into an application/x-www-form-urlencoded query string.
+pub fn encode_query(params: Vec<(str, str)>) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..params.len() {
+        if i > 0u64 { out.push_byte('&') }
+        out.push_str(percent_encode(params[i].0.clone()))
+        out.push_byte('=')
+        out.push_str(percent_encode(params[i].1.clone()))
+    }
+    out.to_str() ?? ""
+}
+
+/// Append query parameters to a path.
+pub fn with_query(path: str, params: Vec<(str, str)>) -> str {
+    if params.len() == 0u64 { return path.clone() }
+    "${path}?${encode_query(params)}"
+}
+
+priv fn field(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try { .Some(v.get(key)?) } catch { std.NotFound { .. } => .None }
+}
+
+priv fn parse_vk_error(errval: std.json.Value) -> VkClientError {
+    let code = match field(errval.clone(), "error_code") { .Some(v) => v.as_i64() ?? 0i64, .None => 0i64 }
+    let message = match field(errval.clone(), "error_msg") { .Some(v) => v.as_str() ?? "", .None => "" }
+    let captcha: Option<str> = match field(errval.clone(), "captcha_sid") {
+        .Some(v) => {
+            match v.as_str() {
+                .Some(s) => .Some(s.clone()),
+                .None => Option<str>.None,
+            }
+        }
+        .None => Option<str>.None,
+    }
+    VkClientError.Api { code, message: message.clone(), captcha_sid: captcha }
+}
+
+/// Call a VK API method with query parameters and return the decoded response envelope.
+pub fn Client.call(c: Client, method: str, params: Vec<(str, str)>) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let query: Vec<(str, str)> = Vec.new()
+    query.push(("access_token", c.token.clone()))
+    query.push(("v", c.config.api_version.clone()))
+    for i in 0..params.len() { query.push((params[i].0.clone(), params[i].1.clone())) }
+    let url = "${c.config.base_url}/${method}?${encode_query(query)}"
+    let timeout = http.ClientTimeout { connect_ms: c.config.connect_timeout_ms, headers_ms: c.config.headers_timeout_ms, total_ms: c.config.total_timeout_ms, idle_ms: c.config.idle_timeout_ms }
+    let req = http.ClientRequest.get(url).with_timeout(timeout).with_max_response_bytes(c.config.max_response_bytes)
+    let req2 = try { req.with_header("Accept", "application/json")? } catch { _ => fail VkClientError.BadResponse("invalid header") }
+    let resp = try { http.Client.execute(req2)? } catch { e => fail VkClientError.Transport(e) }
+    let body = try { std.text.from_utf8_slice(resp.body)? } catch { _ => fail VkClientError.BadResponse("response body is not UTF-8") }
+    let root = try { std.json.Value.parse(body)? } catch { _ => fail VkClientError.BadResponse("response body is not JSON") }
+    match field(root.clone(), "error") {
+        .Some(ev) => {
+            if ev.is_object() { fail parse_vk_error(ev) }
+        }
+        .None => {}
+    }
+    if resp.status >= 400u16 { fail VkClientError.BadResponse("HTTP ${resp.status}") }
+    root
+}
+
+/// Decode a JSON value into a typed model.
+pub fn decode_typed<T: std.Json>(value: std.json.Value) -> T fails { VkClientError } {
+    let json = std.json.encode(value)
+    try { std.json.decode<T>(json)? } catch { _ => fail VkClientError.Decode("could not decode typed response") }
+}
+
+/// Call groups.getLongPollServer and decode its typed response.
+pub fn groups_get_long_poll_server(c: Client, group_id: i64) -> bloodvk.types.GroupsGetLongPollServerResponse needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("group_id", "${group_id}"))
+    let v = c.call("groups.getLongPollServer", params)?
+    decode_typed<bloodvk.types.GroupsGetLongPollServerResponse>(v)?
+}
+
+/// Call users.get by numeric ids, optional fields and name_case.
+pub fn users_get(c: Client, user_ids: Vec<i64>, fields: Vec<str>, name_case: str) -> bloodvk.types.UsersGetResponse needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    if user_ids.len() > 0u64 {
+        let ids = std.bytes.Bytes.new()
+        for i in 0..user_ids.len() {
+            if i > 0u64 { ids.push_byte(',') }
+            ids.push_str("${user_ids[i]}")
+        }
+        params.push(("user_ids", ids.to_str() ?? ""))
+    }
+    if fields.len() > 0u64 {
+        let fs = std.bytes.Bytes.new()
+        for i in 0..fields.len() {
+            if i > 0u64 { fs.push_byte(',') }
+            fs.push_str(fields[i].clone())
+        }
+        params.push(("fields", fs.to_str() ?? ""))
+    }
+    if name_case.len() > 0u64 { params.push(("name_case", name_case.clone())) }
+    let v = c.call("users.get", params)?
+    decode_typed<bloodvk.types.UsersGetResponse>(v)?
+}
