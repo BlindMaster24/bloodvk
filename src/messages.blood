@@ -28,3 +28,9 @@ pub fn execute(c: Client, code: str) -> Vec<std.json.Value> needs { http.Client 
     }
     out
 }
+
+/// Send a text message with a VkKeyboard, rendering it to JSON for messages.send.
+pub fn send_keyboard(c: Client, peer_id: i64, message: str, kb: VkKeyboard, attachment: Option<str> = .None) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let rendered = render_keyboard(kb)
+    send_text(c, peer_id, message, Option.Some(rendered), attachment, Option.None)?
+}

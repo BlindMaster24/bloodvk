@@ -1,0 +1,15 @@
+namespace bloodvk.tests
+
+test "VK send_keyboard renders keyboard and calls messages.send" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/messages.send", 200, r#"{"response":1}"#)
+        let c = bloodvk.Client.new("tok")
+        let kb = bloodvk.inline_keyboard()
+        let row: Vec<bloodvk.VkButton> = Vec.new()
+        row.push(bloodvk.button_callback("Go", "go"))
+        bloodvk.keyboard_add_row(mut kb, row)
+        let _ = bloodvk.send_keyboard(c, 2000000001i64, "pick", kb)?
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("message=pick") && reqs[0u64].url.contains("keyboard=")
+    }
+}

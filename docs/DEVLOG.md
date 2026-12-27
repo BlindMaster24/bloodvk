@@ -8,3 +8,4 @@
 - Extended Action with Call { method, params } and HandlerOutput.call_action; dispatcher runs arbitrary VK API calls; 1 test (32 total).
 - Added poll_and_dispatch_once combining long poll and dispatcher; 1 test (33 total).
 - Added execute() VK API batch helper; 1 test (34 total).
+- Added send_keyboard helper combining VkKeyboard render and send_text; 1 test (35 total).
