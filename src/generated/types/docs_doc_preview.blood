@@ -1,0 +1,10 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct DocsDocPreview {
+    pub audio_msg: Option<DocsDocPreviewAudioMsg> = .None,
+    pub graffiti: Option<DocsDocPreviewGraffiti> = .None,
+    pub photo: Option<DocsDocPreviewPhoto> = .None,
+    pub video: Option<DocsDocPreviewVideo> = .None,
+}

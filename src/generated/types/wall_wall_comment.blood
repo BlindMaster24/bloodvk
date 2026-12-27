@@ -1,0 +1,26 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct WallWallComment {
+    pub id: i64,
+    pub from_id: i64,
+    pub can_edit: Option<i64> = .None,
+    pub post_id: Option<i64> = .None,
+    pub owner_id: Option<i64> = .None,
+    pub parents_stack: Option<Vec<i64>> = .None,
+    pub photo_id: Option<i64> = .None,
+    pub video_id: Option<i64> = .None,
+    pub date: i64,
+    pub text: str,
+    pub attachments: Option<Vec<WallWallpostAttachment>> = .None,
+    pub donut: Option<WallWallCommentDonut> = .None,
+    pub likes: Option<BaseLikesInfo> = .None,
+    pub real_offset: Option<i64> = .None,
+    pub reply_to_user: Option<i64> = .None,
+    pub reply_to_comment: Option<i64> = .None,
+    pub thread: Option<CommentThread> = .None,
+    pub is_from_post_author: Option<bool> = .None,
+    pub deleted: Option<bool> = .None,
+    pub pid: Option<i64> = .None,
+}

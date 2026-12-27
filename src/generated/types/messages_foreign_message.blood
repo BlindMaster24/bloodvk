@@ -1,0 +1,19 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesForeignMessage {
+    pub attachments: Option<Vec<MessagesMessageAttachment>> = .None,
+    pub conversation_message_id: i64,
+    pub date: i64,
+    pub from_id: i64,
+    pub fwd_messages: Option<Vec<MessagesForeignMessage>> = .None,
+    pub geo: Option<BaseGeo> = .None,
+    pub id: Option<i64> = .None,
+    pub peer_id: Option<i64> = .None,
+    pub reply_message: Option<MessagesForeignMessage> = .None,
+    pub text: str,
+    pub update_time: Option<i64> = .None,
+    pub was_listened: Option<bool> = .None,
+    pub payload: Option<str> = .None,
+}

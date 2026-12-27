@@ -3,10 +3,10 @@
 Status legend: [x] done, [~] in progress, [ ] pending.
 
 ## Phase 1 — Schema and code generation
-- [~] 1.1 Repo scaffold, CI and pinned VK API JSON schema snapshot (VKCOM/vk-api-schema, MIT).
-- [ ] 1.2 Blood schema reader for VK JSON objects/methods/responses; IR and coverage audit.
-- [ ] 1.3 Deterministic generator for typed VK API models and methods (params/response, errors, optional fields).
-- [ ] 1.4 Golden and roundtrip tests for representative objects and methods.
+- [x] 1.1 Repo scaffold, CI and pinned VK API JSON schema snapshot (VKCOM/vk-api-schema, API 5.199, MIT).
+- [~] 1.2 Blood schema reader over derived vk-api-5.199.json: 1067 definitions, 569 methods; closure for 13 selected methods selects 211 definitions with 0 missing.
+- [~] 1.3 Deterministic generator: 173 structs (allOf merged, required bools, refs, arrays, enums, maps/JSON fallback for multi-type/oneOf), 21 string enums, 13 typed Request structs and operation catalog with primary/all response types; error model and multi-type unions pending.
+- [~] 1.4 JSON roundtrip tests for long-poll server object, user optional fields, enum wire names, request structs and 13-method catalog (5 tests) plus hello (1 test).
 
 ## Phase 2 — Transport and API client
 - [ ] 2.1 HTTP client on pkg/http with access_token handling, API version param, token redaction.

@@ -1,0 +1,14 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct EventsEventAttach {
+    pub address: Option<str> = .None,
+    pub button_text: str,
+    pub friends: Vec<i64>,
+    pub id: i64,
+    pub is_favorite: bool,
+    pub member_status: Option<i64> = .None,
+    pub text: str,
+    pub time: Option<i64> = .None,
+}

@@ -1,0 +1,16 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct PollsBackground {
+    pub angle: Option<i64> = .None,
+    pub color: Option<str> = .None,
+    pub height: Option<i64> = .None,
+    pub id: Option<i64> = .None,
+    pub name: Option<str> = .None,
+    pub images: Option<Vec<BaseImage>> = .None,
+    pub points: Option<Vec<BaseGradientPoint>> = .None,
+    @std.Json(rename: "type")
+    pub type_: Option<str> = .None,
+    pub width: Option<i64> = .None,
+}

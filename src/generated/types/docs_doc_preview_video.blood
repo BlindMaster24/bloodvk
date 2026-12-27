@@ -1,0 +1,10 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct DocsDocPreviewVideo {
+    pub src: str,
+    pub width: i64,
+    pub height: i64,
+    pub file_size: i64,
+}

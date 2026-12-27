@@ -1,0 +1,11 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesPushSettings {
+    pub disabled_forever: bool,
+    pub disabled_until: Option<i64> = .None,
+    pub no_sound: bool,
+    pub disabled_mentions: Option<bool> = .None,
+    pub disabled_mass_mentions: Option<bool> = .None,
+}

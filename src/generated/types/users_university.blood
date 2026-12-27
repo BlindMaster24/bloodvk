@@ -1,0 +1,19 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct UsersUniversity {
+    pub chair: Option<i64> = .None,
+    pub chair_name: Option<str> = .None,
+    pub city: Option<i64> = .None,
+    pub education_form: Option<str> = .None,
+    pub education_form_id: Option<i64> = .None,
+    pub education_status: Option<str> = .None,
+    pub education_status_id: Option<i64> = .None,
+    pub faculty: Option<i64> = .None,
+    pub faculty_name: Option<str> = .None,
+    pub graduation: Option<i64> = .None,
+    pub id: Option<i64> = .None,
+    pub name: Option<str> = .None,
+    pub university_group_id: Option<i64> = .None,
+}

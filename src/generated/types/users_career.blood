@@ -1,0 +1,15 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct UsersCareer {
+    pub city_id: Option<i64> = .None,
+    pub city_name: Option<str> = .None,
+    pub company: Option<str> = .None,
+    @std.Json(rename: "from")
+    pub from_: Option<i64> = .None,
+    pub group_id: Option<i64> = .None,
+    pub id: Option<i64> = .None,
+    pub position: Option<str> = .None,
+    pub until: Option<i64> = .None,
+}

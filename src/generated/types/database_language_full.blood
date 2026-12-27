@@ -1,0 +1,8 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct DatabaseLanguageFull {
+    pub id: i64,
+    pub native_name: str,
+}

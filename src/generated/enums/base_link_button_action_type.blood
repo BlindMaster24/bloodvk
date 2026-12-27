@@ -1,0 +1,17 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum BaseLinkButtonActionType {
+    @std.Json(rename: "open_url") OpenUrl
+    @std.Json(rename: "market_clear_recent_queries") MarketClearRecentQueries
+    @std.Json(rename: "close_web_app") CloseWebApp
+    @std.Json(rename: "add_playlist") AddPlaylist
+    @std.Json(rename: "open_search_tab") OpenSearchTab
+    @std.Json(rename: "open_search_filters") OpenSearchFilters
+    @std.Json(rename: "reset_search_filters") ResetSearchFilters
+    @std.Json(rename: "import_contacts") ImportContacts
+    @std.Json(rename: "add_friends") AddFriends
+    @std.Json(rename: "onboarding") Onboarding
+    @std.Json(rename: "show_filters") ShowFilters
+}

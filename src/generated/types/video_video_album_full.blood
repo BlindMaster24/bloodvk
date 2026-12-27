@@ -1,0 +1,19 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct VideoVideoAlbumFull {
+    pub id: i64,
+    pub owner_id: i64,
+    pub title: str,
+    pub track_code: Option<str> = .None,
+    pub response_type: Option<str> = .None,
+    pub count: i64,
+    pub image: Option<Vec<VideoVideoImage>> = .None,
+    pub image_blur: Option<i64> = .None,
+    pub is_system: Option<i64> = .None,
+    pub updated_time: i64,
+    pub can_edit: Option<i64> = .None,
+    pub can_delete: Option<i64> = .None,
+    pub can_upload: Option<i64> = .None,
+}

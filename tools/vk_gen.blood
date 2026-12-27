@@ -1,0 +1,565 @@
+/// Deterministic VK API schema generator: reads schema/vk-api-5.199.json and emits typed Blood models,
+/// enums, request structs and an operation catalog for the selected bot/client methods.
+namespace bloodvk.tools.vk_gen
+
+pub fn snake_case(name: str) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..name.len() {
+        let c = name.byte(i)
+        let is_upper = c >= 'A' && c <= 'Z'
+        if is_upper && i > 0u64 {
+            let prev = name.byte(i - 1u64)
+            let prev_lower = (prev >= 'a' && prev <= 'z') || (prev >= '0' && prev <= '9')
+            let next_lower = i + 1u64 < name.len() && name.byte(i + 1u64) >= 'a' && name.byte(i + 1u64) <= 'z'
+            let prev_upper = prev >= 'A' && prev <= 'Z'
+            if prev_lower || (prev_upper && next_lower) { out.push_byte('_') }
+        }
+        if is_upper { out.push_byte(c + ('a' - 'A')) }
+        else if c == '-' || c == ' ' || c == '.' { out.push_byte('_') }
+        else { out.push_byte(c) }
+    }
+    out.to_str() ?? name
+}
+
+pub fn pascal(name: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let upper = true
+    for i in 0..name.len() {
+        let b = name.byte(i)
+        if b == '_' || b == '-' || b == ' ' || b == '.' {
+            upper = true
+        } else if (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') {
+            if upper {
+                if b >= 'a' && b <= 'z' { out.push_byte(b - 32u8) } else { out.push_byte(b) }
+                upper = false
+            } else { out.push_byte(b) }
+        } else {
+            upper = true
+        }
+    }
+    out.to_str() ?? name
+}
+
+priv fn enum_variant(lit: str, seen: Map<str, bool>, suffix: u64) -> str {
+    let base = pascal(lit)
+    if base.len() == 0u64 { base = "Empty" }
+    let first = base.byte(0u64)
+    if first >= '0' && first <= '9' { base = "V${base}" }
+    if suffix > 0u64 { base = "${base}_${suffix}" }
+    base
+}
+
+pub fn opt_get(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try { .Some(v.get(key)?) } catch { std.NotFound { .. } => .None }
+}
+
+pub fn opt_str(v: std.json.Value, key: str) -> str {
+    match opt_get(v, key) {
+        .Some(x) => x.as_str() ?? ""
+        .None => ""
+    }
+}
+
+pub fn opt_bool(v: std.json.Value, key: str) -> bool {
+    match opt_get(v, key) {
+        .Some(x) => x.as_bool() ?? false
+        .None => false
+    }
+}
+
+pub fn object_pairs(v: std.json.Value) -> Vec<(str, std.json.Value)> {
+    let out: Vec<(str, std.json.Value)> = Vec.new()
+    match v {
+        .Object { keys, values } => {
+            let count = std.num.min(keys.len(), values.len())
+            for i in 0..count { out.push((keys[i].clone(), values[i].clone())) }
+        }
+        _ => {}
+    }
+    out
+}
+
+pub fn ref_name(ref_str: str) -> str {
+    let pos: Option<u64> = try { .Some(ref_str.rfind("/")?) } catch { std.NotFound { .. } => .None }
+    match pos {
+        .Some(i) => ref_str[i + 1u64..].clone()
+        .None => ref_str.clone()
+    }
+}
+
+pub fn sanitize_field(name: str) -> str {
+    let names: [str; 22] = ["self", "loop", "layer", "scope", "version", "test", "default", "from", "in", "match", "move", "mut", "fn", "let", "return", "fail", "struct", "enum", "type", "impl", "trait", "where"]
+    for i in 0..22u64 {
+        if name == names[i] { return "${name}_" }
+    }
+    name.clone()
+}
+
+pub fn escape_json_str(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b == '\\' || b == '\"' { out.push_byte('\\') }
+        out.push_byte(b)
+    }
+    out.to_str() ?? s.clone()
+}
+
+/// Build alias map for primitive, integer-enum, oneOf and array alias definitions.
+pub fn build_aliases(pairs: Vec<(str, std.json.Value)>) -> Map<str, str> {
+    let aliases = Map.new<str, str>()
+    for i in 0..pairs.len() {
+        let name = pairs[i].0.clone()
+        let s = pairs[i].1.clone()
+        if opt_get(s.clone(), "properties").is_some() || opt_get(s.clone(), "allOf").is_some() { continue }
+        if opt_get(s.clone(), "oneOf").is_some() { aliases.insert(name, "std.json.Value"); continue }
+        let has_enum = opt_get(s.clone(), "enum").is_some()
+        let ty = opt_str(s.clone(), "type")
+        if has_enum {
+            if ty == "integer" { aliases.insert(name, "i64") }
+            continue
+        }
+        if ty == "integer" { aliases.insert(name, "i64") }
+        else if ty == "number" { aliases.insert(name, "f64") }
+        else if ty == "boolean" { aliases.insert(name, "bool") }
+        else if ty == "string" { aliases.insert(name, "str") }
+    }
+    // Second pass for arrays referencing primitives/aliases.
+    for pass in 0..4u64 {
+        for i in 0..pairs.len() {
+            let name = pairs[i].0.clone()
+            let s = pairs[i].1.clone()
+            if aliases.lookup(name.clone()).is_some() { continue }
+            if opt_get(s.clone(), "properties").is_some() || opt_get(s.clone(), "allOf").is_some() { continue }
+            if opt_str(s.clone(), "type") == "array" {
+                match opt_get(s.clone(), "items") {
+                    .Some(items) => {
+                        let item_ty = type_of(items, aliases)
+                        if !item_ty.contains("std.json.Value") || pass == 3u64 {
+                            aliases.insert(name, "Vec<${item_ty}>")
+                        }
+                    }
+                    .None => { aliases.insert(name, "Vec<std.json.Value>") }
+                }
+            }
+        }
+    }
+    aliases
+}
+
+/// Resolve a JSON schema node to a Blood type expression.
+pub fn named_type(raw: str, aliases: Map<str, str>) -> str {
+    match aliases.lookup(raw.clone()) {
+        .Some(p) => p.clone(),
+        .None => pascal(raw),
+    }
+}
+
+pub fn type_of(node: std.json.Value, aliases: Map<str, str>) -> str {
+    match opt_get(node.clone(), "$$ref") {
+        .Some(r) => {
+            let name = ref_name(r.as_str() ?? "")
+            return named_type(name, aliases)
+        }
+        .None => {}
+    }
+    match opt_get(node.clone(), "allOf") {
+        .Some(list) => match list {
+            .List { items } => {
+                if items.len() > 0u64 { return type_of(items[0].clone(), aliases) }
+            }
+            _ => {}
+        },
+        .None => {}
+    }
+    let has_enum = opt_get(node.clone(), "enum").is_some()
+    let ty = opt_str(node.clone(), "type")
+    if has_enum {
+        if ty == "integer" { return "i64" }
+        return "str"
+    }
+    if ty == "" {
+        match opt_get(node.clone(), "type") {
+            .Some(_) => return "std.json.Value",
+            .None => {}
+        }
+    }
+    if ty == "string" { return "str" }
+    if ty == "integer" { return "i64" }
+    if ty == "number" { return "f64" }
+    if ty == "boolean" { return "bool" }
+    if ty == "array" {
+        match opt_get(node.clone(), "items") {
+            .Some(items) => return "Vec<${type_of(items, aliases)}>",
+            .None => return "Vec<std.json.Value>"
+        }
+    }
+    if ty == "object" {
+        match opt_get(node.clone(), "additionalProperties") {
+            .Some(ap) => {
+                if ap.as_bool() ?? false { return "Map<str, std.json.Value>" }
+                return "Map<str, ${type_of(ap, aliases)}>"
+            }
+            .None => {}
+        }
+    }
+    "std.json.Value"
+}
+
+pub struct MergedSchema {
+    pub props: Vec<(str, std.json.Value)>
+}
+
+pub fn is_required_prop(node: std.json.Value) -> bool {
+    opt_bool(node, "required")
+}
+
+priv fn add_prop(mut props: Vec<(str, std.json.Value)>, name: str, node: std.json.Value) {
+    for i in 0..props.len() {
+        if props[i].0 == name {
+            props[i] = (name.clone(), node.clone())
+            return
+        }
+    }
+    props.push((name.clone(), node.clone()))
+}
+
+pub fn merge_schema(name: str, defs: Map<str, std.json.Value>, depth: u64) -> MergedSchema {
+    let props: Vec<(str, std.json.Value)> = Vec.new()
+    if depth > 16u64 { return MergedSchema { props } }
+    let schema = match defs.lookup(name.clone()) {
+        .Some(s) => s,
+        .None => return MergedSchema { props },
+    }
+    match opt_get(schema.clone(), "allOf") {
+        .Some(list) => match list {
+            .List { items } => {
+                for i in 0..items.len() {
+                    let part = items[i].clone()
+                    match opt_get(part.clone(), "$$ref") {
+                        .Some(r) => {
+                            let base = merge_schema(ref_name(r.as_str() ?? ""), defs, depth + 1u64)
+                            for pi in 0..base.props.len() { add_prop(mut props, base.props[pi].0.clone(), base.props[pi].1.clone()) }
+                        }
+                        .None => {}
+                    }
+                    let ps = object_pairs(opt_get(part.clone(), "properties") ?? std.json.Value.Null)
+                    for pi in 0..ps.len() { add_prop(mut props, ps[pi].0.clone(), ps[pi].1.clone()) }
+                }
+            }
+            _ => {}
+        },
+        .None => {}
+    }
+    let own = object_pairs(opt_get(schema.clone(), "properties") ?? std.json.Value.Null)
+    for pi in 0..own.len() { add_prop(mut props, own[pi].0.clone(), own[pi].1.clone()) }
+    MergedSchema { props }
+}
+
+priv fn emit_enum(name: str, s: std.json.Value) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let ev = opt_get(s, "enum") ?? return
+    let items: Vec<std.json.Value> = Vec.new()
+    match ev {
+        .List { items: xs } => { for i in 0..xs.len() { items.push(xs[i].clone()) } }
+        _ => {}
+    }
+    let b = std.bytes.Bytes.new()
+    b.push_str("/// Generated from schema/vk-api-5.199.json. Do not edit by hand.\n")
+    b.push_str("namespace bloodvk.types\n\n")
+    b.push_str("@derive(std.Json, std.Eq, Copy)\npub enum ")
+    b.push_str(pascal(name))
+    b.push_str(" {\n")
+    let seen = Map.new<str, bool>()
+    for j in 0..items.len() {
+        let lit = items[j].as_str() ?? ""
+        let base = enum_variant(lit, seen, 0u64)
+        let mut_name = base.clone()
+        let suffix: u64 = 0u64
+        while seen.lookup(mut_name.clone()).is_some() {
+            suffix += 1u64
+            mut_name = enum_variant(lit, seen, suffix)
+        }
+        seen.insert(mut_name.clone(), true)
+        b.push_str("    @std.Json(rename: \"")
+        b.push_str(escape_json_str(lit))
+        b.push_str("\") ")
+        b.push_str(mut_name)
+        b.push_str("\n")
+    }
+    b.push_str("}\n")
+    std.sys.write_text("src/generated/enums/${snake_case(pascal(name))}.blood", b.to_str() ?? "")?
+}
+
+priv fn emit_struct(name: str, defs: Map<str, std.json.Value>, aliases: Map<str, str>) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let merged = merge_schema(name, defs, 0u64)
+    let b = std.bytes.Bytes.new()
+    b.push_str("/// Generated from schema/vk-api-5.199.json. Do not edit by hand.\n")
+    b.push_str("namespace bloodvk.types\n\n")
+    b.push_str("@derive(std.Json)\npub struct ")
+    b.push_str(pascal(name))
+    b.push_str(" {\n")
+    for i in 0..merged.props.len() {
+        let pname = merged.props[i].0.clone()
+        let node = merged.props[i].1.clone()
+        let base_ty = type_of(node.clone(), aliases)
+        let required = is_required_prop(node.clone())
+        let sname = sanitize_field(pname.clone())
+        if sname != pname {
+            b.push_str("    @std.Json(rename: \"")
+            b.push_str(escape_json_str(pname))
+            b.push_str("\")\n")
+        }
+        b.push_str("    pub ")
+        b.push_str(sname)
+        b.push_str(": ")
+        if required { b.push_str(base_ty) } else { b.push_str("Option<${base_ty}> = .None") }
+        b.push_str(",\n")
+    }
+    b.push_str("}\n")
+    std.sys.write_text("src/generated/types/${snake_case(pascal(name))}.blood", b.to_str() ?? "")?
+}
+
+priv fn collect_refs(node: std.json.Value, mut queue: Vec<str>) {
+    match opt_get(node.clone(), "$$ref") {
+        .Some(r) => { queue.push(ref_name(r.as_str() ?? "")) }
+        .None => {}
+    }
+    match opt_get(node.clone(), "items") {
+        .Some(it) => collect_refs(it, mut queue),
+        .None => {}
+    }
+    let props = object_pairs(opt_get(node.clone(), "properties") ?? std.json.Value.Null)
+    for i in 0..props.len() { collect_refs(props[i].1, mut queue) }
+    for key in ["allOf", "oneOf", "anyOf"] {
+        match opt_get(node, key) {
+            .Some(list) => match list {
+                .List { items } => { for i in 0..items.len() { collect_refs(items[i].clone(), mut queue) } }
+                _ => {}
+            },
+            .None => {}
+        }
+    }
+    match opt_get(node.clone(), "additionalProperties") {
+        .Some(ap) => {
+            if !(ap.as_bool() ?? false) { collect_refs(ap, mut queue) }
+        }
+        .None => {}
+    }
+}
+
+priv fn str_vec_expr(items: Vec<str>) -> str {
+    let b = std.bytes.Bytes.new()
+    b.push_str("{\n        let v: Vec<str> = Vec.new()\n")
+    for i in 0..items.len() {
+        b.push_str("        v.push(\"")
+        b.push_str(items[i].clone())
+        b.push_str("\")\n")
+    }
+    b.push_str("        v\n    }")
+    b.to_str() ?? "Vec.new()"
+}
+
+pub fn roots() -> Vec<str> {
+    let r: Vec<str> = Vec.new()
+    r.push("users.get")
+    r.push("groups.getById")
+    r.push("groups.getLongPollServer")
+    r.push("groups.getLongPollSettings")
+    r.push("groups.setLongPollSettings")
+    r.push("messages.send")
+    r.push("messages.sendMessageEventAnswer")
+    r.push("messages.getHistory")
+    r.push("messages.getConversationMembers")
+    r.push("photos.getMessagesUploadServer")
+    r.push("photos.saveMessagesPhoto")
+    r.push("docs.getMessagesUploadServer")
+    r.push("docs.save")
+    r
+}
+
+priv fn primary_response(method: std.json.Value) -> Option<str> {
+    match opt_get(method, "responses") {
+        .Some(resps) => match opt_get(resps, "response") {
+            .Some(v) => match opt_get(v, "$$ref") {
+                .Some(r) => .Some(ref_name(r.as_str() ?? "")),
+                .None => Option<str>.None,
+            }
+            .None => Option<str>.None,
+        }
+        .None => Option<str>.None,
+    }
+}
+
+priv fn all_response_types(method: std.json.Value, aliases: Map<str, str>) -> Vec<str> {
+    let out: Vec<str> = Vec.new()
+    match opt_get(method, "responses") {
+        .Some(resps) => {
+            let pairs = object_pairs(resps)
+            for i in 0..pairs.len() {
+                match opt_get(pairs[i].1.clone(), "$$ref") {
+                    .Some(r) => out.push(named_type(ref_name(r.as_str() ?? ""), aliases)),
+                    .None => {}
+                }
+            }
+        }
+        .None => {}
+    }
+    out
+}
+
+pub fn generate_all() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound } {
+    std.sys.Fs.make_dir_all("src/generated/types")?
+    std.sys.Fs.make_dir_all("src/generated/enums")?
+    let text = std.sys.Fs.read_text("schema/vk-api-5.199.json")?
+    let doc = std.json.Value.parse(text)?
+    let def_pairs = object_pairs(opt_get(doc.clone(), "definitions") ?? return)
+    let defs = Map.new<str, std.json.Value>()
+    for i in 0..def_pairs.len() { defs.insert(def_pairs[i].0.clone(), def_pairs[i].1.clone()) }
+    let aliases = build_aliases(def_pairs.clone())
+    let methods_pairs = object_pairs(opt_get(doc.clone(), "methods") ?? return)
+    let roots_list = roots()
+    // Build method lookup by name.
+    let method_names: Vec<str> = Vec.new()
+    let method_vals: Vec<std.json.Value> = Vec.new()
+    // methods is a JSON array, not object; parse separately.
+    match opt_get(doc.clone(), "methods") {
+        .Some(mv) => match mv {
+            .List { items } => {
+                for i in 0..items.len() {
+                    let m = items[i].clone()
+                    method_names.push(opt_str(m.clone(), "name"))
+                    method_vals.push(m)
+                }
+            }
+            _ => {}
+        },
+        .None => {}
+    }
+    // Closure selection.
+    let selected = Map.new<str, bool>()
+    let queue: Vec<str> = Vec.new()
+    for ri in 0..roots_list.len() {
+        let rn = roots_list[ri].clone()
+        for mi in 0..method_names.len() {
+            if method_names[mi] == rn {
+                let m = method_vals[mi].clone()
+                match opt_get(m.clone(), "parameters") {
+                    .Some(pv) => match pv {
+                        .List { items } => { for j in 0..items.len() { collect_refs(items[j].clone(), mut queue) } }
+                        _ => {}
+                    },
+                    .None => {}
+                }
+                match opt_get(m.clone(), "responses") {
+                    .Some(rv) => {
+                        let rp = object_pairs(rv)
+                        for j in 0..rp.len() { collect_refs(rp[j].1.clone(), mut queue) }
+                    }
+                    .None => {}
+                }
+            }
+        }
+    }
+    let qi: u64 = 0u64
+    let missing: u64 = 0u64
+    while qi < queue.len() {
+        let name = queue[qi].clone()
+        qi += 1u64
+        if selected.lookup(name.clone()).is_some() { continue }
+        match defs.lookup(name.clone()) {
+            .Some(def) => {
+                selected.insert(name.clone(), true)
+                collect_refs(def, mut queue)
+            }
+            .None => { missing += 1u64 }
+        }
+    }
+    let struct_count: u64 = 0u64
+    let enum_count: u64 = 0u64
+    for i in 0..def_pairs.len() {
+        let name = def_pairs[i].0.clone()
+        if selected.lookup(name.clone()).is_none() { continue }
+        if aliases.lookup(name.clone()).is_some() { continue }
+        let s = def_pairs[i].1.clone()
+        if opt_get(s.clone(), "enum").is_some() && opt_str(s.clone(), "type") == "string" {
+            enum_count += 1u64
+            emit_enum(name, s)?
+        } else {
+            struct_count += 1u64
+            emit_struct(name, defs, aliases)?
+        }
+    }
+    // Emit request structs and method catalog.
+    let req_b = std.bytes.Bytes.new()
+    req_b.push_str("/// Generated request structs from schema/vk-api-5.199.json. Do not edit by hand.\n")
+    req_b.push_str("namespace bloodvk.types\n\n")
+    let cat_b = std.bytes.Bytes.new()
+    cat_b.push_str("/// Generated VK API operation catalog. Do not edit by hand.\n")
+    cat_b.push_str("namespace bloodvk.methods\n\n")
+    cat_b.push_str("/// One selected VK API method.\npub struct VkMethodSpec {\n    pub name: str\n    pub group: str\n    pub request_type: str\n    pub response_type: Option<str>\n    pub response_types: Vec<str>\n}\n\n/// Selected VK API methods with typed requests.\npub fn methods() -> Vec<VkMethodSpec> {\n    let out: Vec<VkMethodSpec> = Vec.new()\n")
+    for ri in 0..roots_list.len() {
+        let rn = roots_list[ri].clone()
+        let rname = "${pascal(rn)}Request"
+        let dot: Option<u64> = try { .Some(rn.find(".")?) } catch { std.NotFound { .. } => .None }
+        let group = match dot { .Some(i) => rn[0..i].clone(), .None => rn.clone() }
+        for mi in 0..method_names.len() {
+            if method_names[mi] != rn { continue }
+            let m = method_vals[mi].clone()
+            req_b.push_str("/// Request parameters for ")
+            req_b.push_str(rn)
+            req_b.push_str(".\n@derive(std.Json)\npub struct ")
+            req_b.push_str(rname)
+            req_b.push_str(" {\n")
+            match opt_get(m.clone(), "parameters") {
+                .Some(pv) => match pv {
+                    .List { items } => {
+                        for j in 0..items.len() {
+                            let p = items[j].clone()
+                            let pname = opt_str(p.clone(), "name")
+                            let required = opt_bool(p.clone(), "required")
+                            let pty = type_of(p.clone(), aliases)
+                            let sname = sanitize_field(pname.clone())
+                            if sname != pname {
+                                req_b.push_str("    @std.Json(rename: \"")
+                                req_b.push_str(escape_json_str(pname))
+                                req_b.push_str("\")\n")
+                            }
+                            req_b.push_str("    pub ")
+                            req_b.push_str(sname)
+                            req_b.push_str(": ")
+                            if required { req_b.push_str(pty) } else { req_b.push_str("Option<${pty}> = .None") }
+                            req_b.push_str(",\n")
+                        }
+                    }
+                    _ => {}
+                },
+                .None => {}
+            }
+            req_b.push_str("}\n\n")
+            cat_b.push_str("    out.push(VkMethodSpec { name: \"")
+            cat_b.push_str(rn)
+            cat_b.push_str("\", group: \"")
+            cat_b.push_str(group)
+            cat_b.push_str("\", request_type: \"")
+            cat_b.push_str(rname)
+            cat_b.push_str("\", response_type: ")
+            match primary_response(m.clone()) {
+                .Some(rt) => { cat_b.push_str("Option.Some(\"${named_type(rt, aliases)}\")") }
+                .None => { cat_b.push_str("Option.None") }
+            }
+            cat_b.push_str(", response_types: ")
+            cat_b.push_str(str_vec_expr(all_response_types(m, aliases)))
+            cat_b.push_str(" })\n")
+        }
+    }
+    cat_b.push_str("    out\n}\n")
+    std.sys.write_text("src/generated/types/requests.blood", req_b.to_str() ?? "")?
+    std.sys.write_text("src/generated/methods.blood", cat_b.to_str() ?? "")?
+    let _ = methods_pairs
+    let _ = missing
+    std.sys.Stdio.write_out("vk_gen: defs=${def_pairs.len()} selected=${selected.len()} structs=${struct_count} enums=${enum_count} methods=${roots_list.len()} missing=${missing}\n")?
+}
+
+pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound } {
+    generate_all()?
+}

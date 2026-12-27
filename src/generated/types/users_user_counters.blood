@@ -1,0 +1,35 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct UsersUserCounters {
+    pub albums: Option<i64> = .None,
+    pub badges: Option<i64> = .None,
+    pub audios: Option<i64> = .None,
+    pub followers: Option<i64> = .None,
+    pub friends: Option<i64> = .None,
+    pub gifts: Option<i64> = .None,
+    pub groups: Option<i64> = .None,
+    pub notes: Option<i64> = .None,
+    pub online_friends: Option<i64> = .None,
+    pub pages: Option<i64> = .None,
+    pub photos: Option<i64> = .None,
+    pub subscriptions: Option<i64> = .None,
+    pub user_photos: Option<i64> = .None,
+    pub user_videos: Option<i64> = .None,
+    pub videos: Option<i64> = .None,
+    pub video_playlists: Option<i64> = .None,
+    pub new_photo_tags: Option<i64> = .None,
+    pub new_recognition_tags: Option<i64> = .None,
+    pub mutual_friends: Option<i64> = .None,
+    pub friends_followers: Option<i64> = .None,
+    pub posts: Option<i64> = .None,
+    pub articles: Option<i64> = .None,
+    pub wishes: Option<i64> = .None,
+    pub podcasts: Option<i64> = .None,
+    pub clips: Option<i64> = .None,
+    pub clips_followers: Option<i64> = .None,
+    pub videos_followers: Option<i64> = .None,
+    pub clips_views: Option<i64> = .None,
+    pub clips_likes: Option<i64> = .None,
+}

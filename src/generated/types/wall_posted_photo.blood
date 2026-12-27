@@ -1,0 +1,10 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct WallPostedPhoto {
+    pub id: Option<i64> = .None,
+    pub owner_id: Option<i64> = .None,
+    pub photo_130: Option<str> = .None,
+    pub photo_604: Option<str> = .None,
+}

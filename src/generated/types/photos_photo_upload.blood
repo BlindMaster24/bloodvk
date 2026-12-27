@@ -1,0 +1,11 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct PhotosPhotoUpload {
+    pub album_id: i64,
+    pub upload_url: str,
+    pub fallback_upload_url: Option<str> = .None,
+    pub user_id: i64,
+    pub group_id: Option<i64> = .None,
+}

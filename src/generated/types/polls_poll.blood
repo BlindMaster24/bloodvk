@@ -1,0 +1,29 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct PollsPoll {
+    pub anonymous: Option<bool> = .None,
+    pub friends: Option<Vec<PollsFriend>> = .None,
+    pub multiple: bool,
+    pub answer_id: Option<i64> = .None,
+    pub end_date: i64,
+    pub answer_ids: Option<Vec<i64>> = .None,
+    pub closed: bool,
+    pub is_board: bool,
+    pub can_edit: bool,
+    pub can_vote: bool,
+    pub can_report: bool,
+    pub can_share: bool,
+    pub embed_hash: Option<str> = .None,
+    pub photo: Option<PollsBackground> = .None,
+    pub answers: Vec<PollsAnswer>,
+    pub created: i64,
+    pub id: i64,
+    pub owner_id: i64,
+    pub author_id: Option<i64> = .None,
+    pub question: str,
+    pub background: Option<PollsBackground> = .None,
+    pub votes: i64,
+    pub disable_unvote: bool,
+}

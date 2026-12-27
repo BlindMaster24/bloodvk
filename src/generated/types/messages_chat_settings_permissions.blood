@@ -1,0 +1,13 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesChatSettingsPermissions {
+    pub invite: Option<str> = .None,
+    pub change_info: Option<str> = .None,
+    pub change_pin: Option<str> = .None,
+    pub use_mass_mentions: Option<str> = .None,
+    pub see_invite_link: Option<str> = .None,
+    pub call: Option<str> = .None,
+    pub change_admins: Option<str> = .None,
+}

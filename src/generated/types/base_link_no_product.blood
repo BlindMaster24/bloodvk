@@ -1,0 +1,21 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct BaseLinkNoProduct {
+    pub application: Option<BaseLinkApplication> = .None,
+    pub button: Option<BaseLinkButton> = .None,
+    pub caption: Option<str> = .None,
+    pub description: Option<str> = .None,
+    pub id: Option<str> = .None,
+    pub is_favorite: Option<bool> = .None,
+    pub photo: Option<PhotosPhoto> = .None,
+    pub preview_page: Option<str> = .None,
+    pub preview_url: Option<str> = .None,
+    pub rating: Option<BaseLinkRating> = .None,
+    pub title: Option<str> = .None,
+    pub url: str,
+    pub target_object: Option<LinkTargetObject> = .None,
+    pub is_external: Option<bool> = .None,
+    pub video: Option<VideoVideoFull> = .None,
+}

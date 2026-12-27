@@ -1,0 +1,10 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct BaseLinkRating {
+    pub reviews_count: Option<i64> = .None,
+    pub stars: Option<f64> = .None,
+    @std.Json(rename: "type")
+    pub type_: Option<str> = .None,
+}

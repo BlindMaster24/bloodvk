@@ -1,0 +1,10 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct VideoLiveSettings {
+    pub can_rewind: Option<i64> = .None,
+    pub is_endless: Option<i64> = .None,
+    pub max_duration: Option<i64> = .None,
+    pub is_clips_live: Option<i64> = .None,
+}

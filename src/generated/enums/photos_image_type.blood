@@ -1,0 +1,18 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum PhotosImageType {
+    @std.Json(rename: "s") S
+    @std.Json(rename: "m") M
+    @std.Json(rename: "x") X
+    @std.Json(rename: "l") L
+    @std.Json(rename: "o") O
+    @std.Json(rename: "p") P
+    @std.Json(rename: "q") Q
+    @std.Json(rename: "r") R
+    @std.Json(rename: "y") Y
+    @std.Json(rename: "z") Z
+    @std.Json(rename: "w") W
+    @std.Json(rename: "base") Base
+}

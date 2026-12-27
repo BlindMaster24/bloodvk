@@ -1,0 +1,14 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct PhotosPhotoAlbum {
+    pub created: i64,
+    pub description: Option<str> = .None,
+    pub id: i64,
+    pub owner_id: i64,
+    pub size: i64,
+    pub thumb: Option<PhotosPhoto> = .None,
+    pub title: str,
+    pub updated: i64,
+}

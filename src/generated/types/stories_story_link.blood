@@ -1,0 +1,9 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct StoriesStoryLink {
+    pub text: str,
+    pub url: str,
+    pub link_url_target: Option<str> = .None,
+}

@@ -1,0 +1,39 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct StoriesStory {
+    pub access_key: Option<str> = .None,
+    pub can_comment: Option<i64> = .None,
+    pub can_reply: Option<i64> = .None,
+    pub can_see: Option<i64> = .None,
+    pub can_like: Option<bool> = .None,
+    pub can_share: Option<i64> = .None,
+    pub can_hide: Option<i64> = .None,
+    pub date: Option<i64> = .None,
+    pub expires_at: Option<i64> = .None,
+    pub id: i64,
+    pub is_deleted: Option<bool> = .None,
+    pub is_expired: Option<bool> = .None,
+    pub link: Option<StoriesStoryLink> = .None,
+    pub owner_id: i64,
+    pub parent_story: Option<StoriesStory> = .None,
+    pub parent_story_access_key: Option<str> = .None,
+    pub parent_story_id: Option<i64> = .None,
+    pub parent_story_owner_id: Option<i64> = .None,
+    pub photo: Option<PhotosPhoto> = .None,
+    pub blurred_preview: Option<str> = .None,
+    pub replies: Option<StoriesReplies> = .None,
+    pub seen: Option<i64> = .None,
+    @std.Json(rename: "type")
+    pub type_: Option<StoriesStoryType> = .None,
+    pub clickable_stickers: Option<StoriesClickableStickers> = .None,
+    pub video: Option<VideoVideoFull> = .None,
+    pub views: Option<i64> = .None,
+    pub can_ask: Option<i64> = .None,
+    pub can_ask_anonymous: Option<i64> = .None,
+    pub narratives_count: Option<i64> = .None,
+    pub first_narrative_title: Option<str> = .None,
+    pub first_narrative_id: Option<i64> = .None,
+    pub can_use_in_narrative: Option<bool> = .None,
+}

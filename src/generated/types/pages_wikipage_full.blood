@@ -1,0 +1,25 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct PagesWikipageFull {
+    pub created: i64,
+    pub creator_id: Option<i64> = .None,
+    pub current_user_can_edit: Option<i64> = .None,
+    pub current_user_can_edit_access: Option<i64> = .None,
+    pub edited: i64,
+    pub editor_id: Option<i64> = .None,
+    pub group_id: i64,
+    pub html: Option<str> = .None,
+    pub id: i64,
+    pub source: Option<str> = .None,
+    pub title: str,
+    pub view_url: str,
+    pub views: i64,
+    pub who_can_edit: i64,
+    pub who_can_view: i64,
+    pub url: Option<str> = .None,
+    pub parent: Option<str> = .None,
+    pub parent2: Option<str> = .None,
+    pub owner_id: Option<i64> = .None,
+}

@@ -1,0 +1,25 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct GroupsCountersGroup {
+    pub addresses: Option<i64> = .None,
+    pub albums: Option<i64> = .None,
+    pub audios: Option<i64> = .None,
+    pub audio_playlists: Option<i64> = .None,
+    pub docs: Option<i64> = .None,
+    pub market: Option<i64> = .None,
+    pub photos: Option<i64> = .None,
+    pub topics: Option<i64> = .None,
+    pub videos: Option<i64> = .None,
+    pub video_playlists: Option<i64> = .None,
+    pub market_services: Option<i64> = .None,
+    pub podcasts: Option<i64> = .None,
+    pub articles: Option<i64> = .None,
+    pub narratives: Option<i64> = .None,
+    pub clips: Option<i64> = .None,
+    pub clips_followers: Option<i64> = .None,
+    pub videos_followers: Option<i64> = .None,
+    pub clips_views: Option<i64> = .None,
+    pub clips_likes: Option<i64> = .None,
+}

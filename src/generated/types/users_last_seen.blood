@@ -1,0 +1,8 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct UsersLastSeen {
+    pub platform: Option<i64> = .None,
+    pub time: Option<i64> = .None,
+}

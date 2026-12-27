@@ -1,0 +1,15 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct BaseLikesInfo {
+    pub can_like: i64,
+    pub can_publish: Option<i64> = .None,
+    pub can_like_as_author: Option<i64> = .None,
+    pub can_like_by_group: Option<i64> = .None,
+    pub count: i64,
+    pub user_likes: i64,
+    pub author_liked: Option<bool> = .None,
+    pub group_liked: Option<bool> = .None,
+    pub repost_disabled: Option<bool> = .None,
+}

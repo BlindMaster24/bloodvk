@@ -1,0 +1,12 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct UsersOnlineInfo {
+    pub visible: bool,
+    pub last_seen: Option<i64> = .None,
+    pub is_online: Option<bool> = .None,
+    pub app_id: Option<i64> = .None,
+    pub is_mobile: Option<bool> = .None,
+    pub status: Option<str> = .None,
+}

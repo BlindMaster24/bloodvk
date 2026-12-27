@@ -1,0 +1,11 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct BaseImage {
+    pub id: Option<str> = .None,
+    pub url: str,
+    pub width: i64,
+    pub height: i64,
+    pub theme: Option<str> = .None,
+}

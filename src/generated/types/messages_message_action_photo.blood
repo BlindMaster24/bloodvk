@@ -1,0 +1,9 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesMessageActionPhoto {
+    pub photo_50: str,
+    pub photo_100: str,
+    pub photo_200: str,
+}

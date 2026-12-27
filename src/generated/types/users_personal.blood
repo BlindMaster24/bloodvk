@@ -1,0 +1,16 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct UsersPersonal {
+    pub alcohol: Option<i64> = .None,
+    pub inspired_by: Option<str> = .None,
+    pub langs: Option<Vec<str>> = .None,
+    pub langs_full: Option<Vec<DatabaseLanguageFull>> = .None,
+    pub life_main: Option<i64> = .None,
+    pub people_main: Option<i64> = .None,
+    pub political: Option<i64> = .None,
+    pub religion: Option<str> = .None,
+    pub religion_id: Option<i64> = .None,
+    pub smoking: Option<i64> = .None,
+}

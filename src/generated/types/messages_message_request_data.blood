@@ -1,0 +1,9 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesMessageRequestData {
+    pub status: Option<str> = .None,
+    pub inviter_id: Option<i64> = .None,
+    pub request_date: Option<i64> = .None,
+}

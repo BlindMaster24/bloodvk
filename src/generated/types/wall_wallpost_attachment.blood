@@ -1,0 +1,27 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct WallWallpostAttachment {
+    pub access_key: Option<str> = .None,
+    pub album: Option<PhotosPhotoAlbum> = .None,
+    pub app: Option<WallAppPost> = .None,
+    pub audio: Option<AudioAudio> = .None,
+    pub doc: Option<DocsDoc> = .None,
+    pub event: Option<EventsEventAttach> = .None,
+    pub group: Option<GroupsGroupAttach> = .None,
+    pub graffiti: Option<WallGraffiti> = .None,
+    pub link: Option<BaseLink> = .None,
+    pub market: Option<MarketMarketItem> = .None,
+    pub market_album: Option<MarketMarketAlbum> = .None,
+    pub note: Option<NotesNote> = .None,
+    pub page: Option<PagesWikipageFull> = .None,
+    pub photo: Option<PhotosPhoto> = .None,
+    pub poll: Option<PollsPoll> = .None,
+    pub posted_photo: Option<WallPostedPhoto> = .None,
+    @std.Json(rename: "type")
+    pub type_: WallWallpostAttachmentType,
+    pub video: Option<VideoVideoFull> = .None,
+    pub clip: Option<VideoVideoFull> = .None,
+    pub video_playlist: Option<VideoVideoAlbumFull> = .None,
+}

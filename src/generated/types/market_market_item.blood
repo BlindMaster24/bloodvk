@@ -1,0 +1,29 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MarketMarketItem {
+    pub access_key: Option<str> = .None,
+    pub availability: i64,
+    pub button_title: Option<str> = .None,
+    pub category: MarketMarketCategory,
+    pub category_v2: Option<MarketMarketCategory> = .None,
+    pub date: Option<i64> = .None,
+    pub description: str,
+    pub external_id: Option<str> = .None,
+    pub id: i64,
+    pub is_favorite: Option<bool> = .None,
+    pub owner_id: i64,
+    pub is_owner: Option<bool> = .None,
+    pub is_adult: Option<bool> = .None,
+    pub price: MarketPrice,
+    pub thumb_photo: Option<str> = .None,
+    pub title: str,
+    pub url: Option<str> = .None,
+    pub variants_grouping_id: Option<i64> = .None,
+    pub is_main_variant: Option<bool> = .None,
+    pub sku: Option<str> = .None,
+    pub stock_amount: Option<i64> = .None,
+    pub post_id: Option<i64> = .None,
+    pub post_owner_id: Option<i64> = .None,
+}

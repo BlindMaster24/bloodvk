@@ -1,0 +1,17 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesChatSettingsAcl {
+    pub can_change_info: bool,
+    pub can_change_invite_link: bool,
+    pub can_change_pin: bool,
+    pub can_invite: bool,
+    pub can_promote_users: bool,
+    pub can_see_invite_link: bool,
+    pub can_moderate: bool,
+    pub can_copy_chat: bool,
+    pub can_call: bool,
+    pub can_use_mass_mentions: bool,
+    pub can_change_service_type: Option<bool> = .None,
+}

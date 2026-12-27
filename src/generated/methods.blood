@@ -1,0 +1,84 @@
+/// Generated VK API operation catalog. Do not edit by hand.
+namespace bloodvk.methods
+
+/// One selected VK API method.
+pub struct VkMethodSpec {
+    pub name: str
+    pub group: str
+    pub request_type: str
+    pub response_type: Option<str>
+    pub response_types: Vec<str>
+}
+
+/// Selected VK API methods with typed requests.
+pub fn methods() -> Vec<VkMethodSpec> {
+    let out: Vec<VkMethodSpec> = Vec.new()
+    out.push(VkMethodSpec { name: "users.get", group: "users", request_type: "UsersGetRequest", response_type: Option.Some("UsersGetResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("UsersGetResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "groups.getById", group: "groups", request_type: "GroupsGetByIdRequest", response_type: Option.Some("GroupsGetByIdObjectResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("GroupsGetByIdObjectResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "groups.getLongPollServer", group: "groups", request_type: "GroupsGetLongPollServerRequest", response_type: Option.Some("GroupsGetLongPollServerResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("GroupsGetLongPollServerResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "groups.getLongPollSettings", group: "groups", request_type: "GroupsGetLongPollSettingsRequest", response_type: Option.Some("GroupsGetLongPollSettingsResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("GroupsGetLongPollSettingsResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "groups.setLongPollSettings", group: "groups", request_type: "GroupsSetLongPollSettingsRequest", response_type: Option.Some("BaseOkResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("BaseOkResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "messages.send", group: "messages", request_type: "MessagesSendRequest", response_type: Option.None, response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("MessagesSendDeprecatedResponse")
+        v.push("MessagesSendUserIdsResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "messages.sendMessageEventAnswer", group: "messages", request_type: "MessagesSendMessageEventAnswerRequest", response_type: Option.Some("BaseOkResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("BaseOkResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "messages.getHistory", group: "messages", request_type: "MessagesGetHistoryRequest", response_type: Option.Some("MessagesGetHistoryResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("MessagesGetHistoryResponse")
+        v.push("MessagesGetHistoryExtendedResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "messages.getConversationMembers", group: "messages", request_type: "MessagesGetConversationMembersRequest", response_type: Option.Some("MessagesGetConversationMembersResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("MessagesGetConversationMembersResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "photos.getMessagesUploadServer", group: "photos", request_type: "PhotosGetMessagesUploadServerRequest", response_type: Option.Some("PhotosGetMessagesUploadServerResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("PhotosGetMessagesUploadServerResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "photos.saveMessagesPhoto", group: "photos", request_type: "PhotosSaveMessagesPhotoRequest", response_type: Option.Some("PhotosSaveMessagesPhotoResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("PhotosSaveMessagesPhotoResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "docs.getMessagesUploadServer", group: "docs", request_type: "DocsGetMessagesUploadServerRequest", response_type: Option.Some("DocsGetUploadServerResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("DocsGetUploadServerResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "docs.save", group: "docs", request_type: "DocsSaveRequest", response_type: Option.Some("DocsSaveResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("DocsSaveResponse")
+        v
+    } })
+    out
+}

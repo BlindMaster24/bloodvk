@@ -1,0 +1,13 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct GroupsAddressTimetable {
+    pub fri: Option<GroupsAddressTimetableDay> = .None,
+    pub mon: Option<GroupsAddressTimetableDay> = .None,
+    pub sat: Option<GroupsAddressTimetableDay> = .None,
+    pub sun: Option<GroupsAddressTimetableDay> = .None,
+    pub thu: Option<GroupsAddressTimetableDay> = .None,
+    pub tue: Option<GroupsAddressTimetableDay> = .None,
+    pub wed: Option<GroupsAddressTimetableDay> = .None,
+}

@@ -1,0 +1,33 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct PhotosPhoto {
+    pub access_key: Option<str> = .None,
+    pub album_id: i64,
+    pub date: i64,
+    pub height: Option<i64> = .None,
+    pub id: i64,
+    pub images: Option<Vec<PhotosImage>> = .None,
+    pub lat: Option<f64> = .None,
+    pub long: Option<f64> = .None,
+    pub owner_id: i64,
+    pub photo_256: Option<str> = .None,
+    pub thumb_hash: Option<str> = .None,
+    pub can_comment: Option<i64> = .None,
+    pub place: Option<str> = .None,
+    pub post_id: Option<i64> = .None,
+    pub sizes: Option<Vec<PhotosPhotoSizes>> = .None,
+    pub square_crop: Option<str> = .None,
+    pub text: Option<str> = .None,
+    pub user_id: Option<i64> = .None,
+    pub width: Option<i64> = .None,
+    pub has_tags: bool,
+    pub likes: Option<BaseLikes> = .None,
+    pub comments: Option<BaseObjectCount> = .None,
+    pub reposts: Option<BaseRepostsInfo> = .None,
+    pub tags: Option<BaseObjectCount> = .None,
+    pub hidden: Option<i64> = .None,
+    pub real_offset: Option<i64> = .None,
+    pub vertical_align: Option<str> = .None,
+}

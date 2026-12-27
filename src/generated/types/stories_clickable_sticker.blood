@@ -1,0 +1,38 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct StoriesClickableSticker {
+    pub clickable_area: Vec<StoriesClickableArea>,
+    pub id: i64,
+    pub hashtag: Option<str> = .None,
+    pub link_object: Option<BaseLink> = .None,
+    pub mention: Option<str> = .None,
+    pub tooltip_text: Option<str> = .None,
+    pub owner_id: Option<i64> = .None,
+    pub story_id: Option<i64> = .None,
+    pub clip_id: Option<i64> = .None,
+    pub video_id: Option<i64> = .None,
+    pub question: Option<str> = .None,
+    pub question_button: Option<str> = .None,
+    pub place_id: Option<i64> = .None,
+    pub market_item: Option<MarketMarketItem> = .None,
+    pub audio: Option<AudioAudio> = .None,
+    pub audio_start_time: Option<i64> = .None,
+    pub style: Option<str> = .None,
+    @std.Json(rename: "type")
+    pub type_: str,
+    pub subtype: Option<str> = .None,
+    pub post_owner_id: Option<i64> = .None,
+    pub post_id: Option<i64> = .None,
+    pub poll: Option<PollsPoll> = .None,
+    pub color: Option<str> = .None,
+    pub sticker_id: Option<i64> = .None,
+    pub sticker_pack_id: Option<i64> = .None,
+    pub app: Option<AppsAppMin> = .None,
+    pub app_context: Option<str> = .None,
+    pub has_new_interactions: Option<bool> = .None,
+    pub is_broadcast_notify_allowed: Option<bool> = .None,
+    pub situational_theme_id: Option<i64> = .None,
+    pub situational_app_url: Option<str> = .None,
+}

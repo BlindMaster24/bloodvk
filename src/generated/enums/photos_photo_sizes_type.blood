@@ -1,0 +1,36 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum PhotosPhotoSizesType {
+    @std.Json(rename: "t") T
+    @std.Json(rename: "s") S
+    @std.Json(rename: "m") M
+    @std.Json(rename: "x") X
+    @std.Json(rename: "o") O
+    @std.Json(rename: "p") P
+    @std.Json(rename: "q") Q
+    @std.Json(rename: "r") R
+    @std.Json(rename: "k") K
+    @std.Json(rename: "l") L
+    @std.Json(rename: "y") Y
+    @std.Json(rename: "z") Z
+    @std.Json(rename: "c") C
+    @std.Json(rename: "w") W
+    @std.Json(rename: "a") A
+    @std.Json(rename: "b") B
+    @std.Json(rename: "e") E
+    @std.Json(rename: "i") I
+    @std.Json(rename: "d") D
+    @std.Json(rename: "j") J
+    @std.Json(rename: "temp") Temp
+    @std.Json(rename: "h") H
+    @std.Json(rename: "g") G
+    @std.Json(rename: "n") N
+    @std.Json(rename: "f") F
+    @std.Json(rename: "max") Max
+    @std.Json(rename: "base") Base
+    @std.Json(rename: "u") U
+    @std.Json(rename: "v") V
+    @std.Json(rename: "orig") Orig
+}

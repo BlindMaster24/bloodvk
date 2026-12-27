@@ -1,0 +1,13 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct CallsCall {
+    pub duration: Option<i64> = .None,
+    pub initiator_id: i64,
+    pub receiver_id: i64,
+    pub state: CallsEndState,
+    pub time: i64,
+    pub video: Option<bool> = .None,
+    pub participants: Option<CallsParticipants> = .None,
+}

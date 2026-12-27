@@ -1,0 +1,16 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct GroupsMarketInfo {
+    @std.Json(rename: "type")
+    pub type_: Option<str> = .None,
+    pub contact_id: Option<i64> = .None,
+    pub currency: Option<MarketCurrency> = .None,
+    pub currency_text: Option<str> = .None,
+    pub enabled: Option<i64> = .None,
+    pub main_album_id: Option<i64> = .None,
+    pub price_max: Option<str> = .None,
+    pub price_min: Option<str> = .None,
+    pub min_order_price: Option<MarketPrice> = .None,
+}

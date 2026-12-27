@@ -1,0 +1,22 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum BaseLinkButtonStyle {
+    @std.Json(rename: "updates") Updates
+    @std.Json(rename: "default") Default
+    @std.Json(rename: "primary") Primary
+    @std.Json(rename: "secondary") Secondary
+    @std.Json(rename: "negative") Negative
+    @std.Json(rename: "tertiary") Tertiary
+    @std.Json(rename: "float_bottom") FloatBottom
+    @std.Json(rename: "cell_button_centered_icon") CellButtonCenteredIcon
+    @std.Json(rename: "borderless_with_icon") BorderlessWithIcon
+    @std.Json(rename: "gray") Gray
+    @std.Json(rename: "flat") Flat
+    @std.Json(rename: "outline_with_chevron") OutlineWithChevron
+    @std.Json(rename: "inline") Inline
+    @std.Json(rename: "modal") Modal
+    @std.Json(rename: "right_button") RightButton
+    @std.Json(rename: "after_toolbar") AfterToolbar
+}

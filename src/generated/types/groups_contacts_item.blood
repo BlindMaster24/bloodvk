@@ -1,0 +1,10 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct GroupsContactsItem {
+    pub user_id: Option<i64> = .None,
+    pub desc: Option<str> = .None,
+    pub phone: Option<str> = .None,
+    pub email: Option<str> = .None,
+}

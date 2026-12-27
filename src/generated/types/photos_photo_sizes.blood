@@ -1,0 +1,12 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct PhotosPhotoSizes {
+    pub height: i64,
+    pub url: Option<str> = .None,
+    pub src: Option<str> = .None,
+    @std.Json(rename: "type")
+    pub type_: PhotosPhotoSizesType,
+    pub width: i64,
+}

@@ -1,0 +1,19 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct DocsDoc {
+    pub id: i64,
+    pub owner_id: i64,
+    pub title: str,
+    pub size: i64,
+    pub ext: str,
+    pub url: Option<str> = .None,
+    pub date: i64,
+    @std.Json(rename: "type")
+    pub type_: i64,
+    pub preview: Option<DocsDocPreview> = .None,
+    pub is_licensed: Option<i64> = .None,
+    pub access_key: Option<str> = .None,
+    pub tags: Option<Vec<str>> = .None,
+}

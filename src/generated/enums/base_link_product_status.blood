@@ -1,0 +1,11 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum BaseLinkProductStatus {
+    @std.Json(rename: "active") Active
+    @std.Json(rename: "blocked") Blocked
+    @std.Json(rename: "sold") Sold
+    @std.Json(rename: "deleted") Deleted
+    @std.Json(rename: "archived") Archived
+}

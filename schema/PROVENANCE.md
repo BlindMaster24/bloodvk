@@ -5,3 +5,4 @@
 - License: MIT (see `vk-api-schema/LICENSE`).
 - Snapshot: JSON schema files under `schema/vk-api-schema/` copied verbatim; upstream shell scripts and package metadata were intentionally excluded so repo tooling stays Blood-native.
 - Fetched: 2026-12-27.
+- Derived data: `schema/vk-api-5.199.json` merges the snapshot's objects/responses definitions and methods (sorted keys) into one JSON file for Blood-native `std.json` tooling; the per-section JSON snapshot stays canonical.

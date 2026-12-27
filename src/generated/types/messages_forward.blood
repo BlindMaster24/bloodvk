@@ -1,0 +1,12 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesForward {
+    pub owner_id: Option<i64> = .None,
+    pub peer_id: Option<i64> = .None,
+    pub conversation_message_ids: Option<Vec<i64>> = .None,
+    pub cmids: Option<Vec<i64>> = .None,
+    pub message_ids: Option<Vec<i64>> = .None,
+    pub is_reply: Option<bool> = .None,
+}

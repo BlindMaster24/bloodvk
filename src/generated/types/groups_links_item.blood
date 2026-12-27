@@ -1,0 +1,14 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct GroupsLinksItem {
+    pub name: Option<str> = .None,
+    pub desc: Option<str> = .None,
+    pub edit_title: Option<i64> = .None,
+    pub id: Option<i64> = .None,
+    pub photo_100: Option<str> = .None,
+    pub photo_50: Option<str> = .None,
+    pub url: Option<str> = .None,
+    pub image_processing: Option<i64> = .None,
+}

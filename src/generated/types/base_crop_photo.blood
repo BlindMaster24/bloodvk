@@ -1,0 +1,9 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct BaseCropPhoto {
+    pub photo: PhotosPhoto,
+    pub crop: BaseCropPhotoCrop,
+    pub rect: BaseCropPhotoRect,
+}

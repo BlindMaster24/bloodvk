@@ -1,0 +1,23 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum MessagesMessageAttachmentType {
+    @std.Json(rename: "photo") Photo
+    @std.Json(rename: "audio") Audio
+    @std.Json(rename: "video") Video
+    @std.Json(rename: "video_playlist") VideoPlaylist
+    @std.Json(rename: "doc") Doc
+    @std.Json(rename: "link") Link
+    @std.Json(rename: "market") Market
+    @std.Json(rename: "gift") Gift
+    @std.Json(rename: "sticker") Sticker
+    @std.Json(rename: "wall") Wall
+    @std.Json(rename: "wall_reply") WallReply
+    @std.Json(rename: "article") Article
+    @std.Json(rename: "poll") Poll
+    @std.Json(rename: "podcasts") Podcasts
+    @std.Json(rename: "call") Call
+    @std.Json(rename: "graffiti") Graffiti
+    @std.Json(rename: "audio_message") AudioMessage
+}

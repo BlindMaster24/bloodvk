@@ -1,0 +1,20 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct AppsAppMin {
+    @std.Json(rename: "type")
+    pub type_: AppsAppType,
+    pub id: i64,
+    pub title: str,
+    pub author_owner_id: Option<i64> = .None,
+    pub is_installed: Option<bool> = .None,
+    pub icon_139: Option<str> = .None,
+    pub icon_150: Option<str> = .None,
+    pub icon_278: Option<str> = .None,
+    pub icon_576: Option<str> = .None,
+    pub background_loader_color: Option<str> = .None,
+    pub loader_icon: Option<str> = .None,
+    pub icon_75: Option<str> = .None,
+    pub screen_orientation: Option<i64> = .None,
+}

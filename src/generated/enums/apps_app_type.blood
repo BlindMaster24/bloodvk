@@ -1,0 +1,14 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum AppsAppType {
+    @std.Json(rename: "app") App
+    @std.Json(rename: "game") Game
+    @std.Json(rename: "site") Site
+    @std.Json(rename: "standalone") Standalone
+    @std.Json(rename: "vk_app") VkApp
+    @std.Json(rename: "community_app") CommunityApp
+    @std.Json(rename: "html5_game") Html5Game
+    @std.Json(rename: "mini_app") MiniApp
+}

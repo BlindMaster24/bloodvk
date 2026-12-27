@@ -1,0 +1,15 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct GiftsLayout {
+    pub id: i64,
+    pub thumb_512: Option<str> = .None,
+    pub thumb_256: Option<str> = .None,
+    pub thumb_48: Option<str> = .None,
+    pub thumb_96: Option<str> = .None,
+    pub stickers_product_id: Option<i64> = .None,
+    pub is_stickers_style: Option<bool> = .None,
+    pub build_id: Option<str> = .None,
+    pub keywords: Option<str> = .None,
+}

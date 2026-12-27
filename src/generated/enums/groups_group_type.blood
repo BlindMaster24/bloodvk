@@ -1,0 +1,9 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum GroupsGroupType {
+    @std.Json(rename: "group") Group
+    @std.Json(rename: "page") Page
+    @std.Json(rename: "event") Event
+}

@@ -1,0 +1,17 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct BasePlace {
+    pub address: Option<str> = .None,
+    pub checkins: Option<i64> = .None,
+    pub city: Option<str> = .None,
+    pub created: Option<i64> = .None,
+    pub icon: Option<str> = .None,
+    pub id: Option<i64> = .None,
+    pub latitude: Option<f64> = .None,
+    pub longitude: Option<f64> = .None,
+    pub title: Option<str> = .None,
+    @std.Json(rename: "type")
+    pub type_: Option<str> = .None,
+}

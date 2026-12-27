@@ -1,0 +1,9 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesConversationCanWrite {
+    pub allowed: bool,
+    pub reason: Option<i64> = .None,
+    pub until: Option<i64> = .None,
+}

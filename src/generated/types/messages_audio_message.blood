@@ -1,0 +1,14 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesAudioMessage {
+    pub access_key: Option<str> = .None,
+    pub transcript_error: Option<i64> = .None,
+    pub duration: i64,
+    pub id: i64,
+    pub link_mp3: str,
+    pub link_ogg: str,
+    pub owner_id: i64,
+    pub waveform: Vec<i64>,
+}

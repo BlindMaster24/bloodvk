@@ -1,0 +1,9 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum GroupsOnlineStatusType {
+    @std.Json(rename: "none") None
+    @std.Json(rename: "online") Online
+    @std.Json(rename: "answer_mark") AnswerMark
+}

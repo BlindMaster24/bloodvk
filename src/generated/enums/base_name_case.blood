@@ -1,0 +1,12 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum BaseNameCase {
+    @std.Json(rename: "Nom") Nom
+    @std.Json(rename: "Gen") Gen
+    @std.Json(rename: "Dat") Dat
+    @std.Json(rename: "Acc") Acc
+    @std.Json(rename: "Ins") Ins
+    @std.Json(rename: "Abl") Abl
+}

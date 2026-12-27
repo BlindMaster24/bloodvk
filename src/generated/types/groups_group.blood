@@ -1,0 +1,33 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct GroupsGroup {
+    pub id: i64,
+    pub name: Option<str> = .None,
+    pub screen_name: Option<str> = .None,
+    pub is_closed: Option<i64> = .None,
+    @std.Json(rename: "type")
+    pub type_: Option<GroupsGroupType> = .None,
+    pub is_admin: Option<i64> = .None,
+    pub admin_level: Option<i64> = .None,
+    pub is_member: Option<i64> = .None,
+    pub is_advertiser: Option<i64> = .None,
+    pub start_date: Option<i64> = .None,
+    pub finish_date: Option<i64> = .None,
+    pub verified: Option<i64> = .None,
+    pub deactivated: Option<str> = .None,
+    pub photo_50: Option<str> = .None,
+    pub photo_100: Option<str> = .None,
+    pub photo_200: Option<str> = .None,
+    pub photo_200_orig: Option<str> = .None,
+    pub photo_400: Option<str> = .None,
+    pub photo_400_orig: Option<str> = .None,
+    pub photo_max: Option<str> = .None,
+    pub photo_max_orig: Option<str> = .None,
+    pub est_date: Option<str> = .None,
+    pub public_date_label: Option<str> = .None,
+    pub photo_max_size: Option<GroupsPhotoSize> = .None,
+    pub is_video_live_notifications_blocked: Option<i64> = .None,
+    pub video_live: Option<VideoLiveInfo> = .None,
+}

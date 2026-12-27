@@ -1,0 +1,21 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesMessageAttachment {
+    pub audio: Option<AudioAudio> = .None,
+    pub audio_message: Option<MessagesAudioMessage> = .None,
+    pub call: Option<CallsCall> = .None,
+    pub doc: Option<DocsDoc> = .None,
+    pub gift: Option<GiftsLayout> = .None,
+    pub graffiti: Option<MessagesGraffiti> = .None,
+    pub market: Option<MarketMarketItem> = .None,
+    pub market_market_album: Option<MarketMarketAlbum> = .None,
+    pub photo: Option<PhotosPhoto> = .None,
+    pub sticker: Option<BaseSticker> = .None,
+    pub story: Option<StoriesStory> = .None,
+    @std.Json(rename: "type")
+    pub type_: MessagesMessageAttachmentType,
+    pub wall_reply: Option<WallWallComment> = .None,
+    pub poll: Option<PollsPoll> = .None,
+}

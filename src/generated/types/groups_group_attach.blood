@@ -1,0 +1,11 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct GroupsGroupAttach {
+    pub id: i64,
+    pub text: str,
+    pub status: str,
+    pub size: i64,
+    pub is_favorite: bool,
+}

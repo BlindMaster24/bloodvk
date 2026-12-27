@@ -1,0 +1,34 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum WallWallpostAttachmentType {
+    @std.Json(rename: "photo") Photo
+    @std.Json(rename: "photos_list") PhotosList
+    @std.Json(rename: "posted_photo") PostedPhoto
+    @std.Json(rename: "audio") Audio
+    @std.Json(rename: "audio_playlist") AudioPlaylist
+    @std.Json(rename: "video") Video
+    @std.Json(rename: "clip") Clip
+    @std.Json(rename: "video_playlist") VideoPlaylist
+    @std.Json(rename: "doc") Doc
+    @std.Json(rename: "link") Link
+    @std.Json(rename: "graffiti") Graffiti
+    @std.Json(rename: "note") Note
+    @std.Json(rename: "app") App
+    @std.Json(rename: "poll") Poll
+    @std.Json(rename: "page") Page
+    @std.Json(rename: "album") Album
+    @std.Json(rename: "market_album") MarketAlbum
+    @std.Json(rename: "market") Market
+    @std.Json(rename: "event") Event
+    @std.Json(rename: "donut_link") DonutLink
+    @std.Json(rename: "article") Article
+    @std.Json(rename: "textlive") Textlive
+    @std.Json(rename: "textpost") Textpost
+    @std.Json(rename: "textpost_publish") TextpostPublish
+    @std.Json(rename: "situational_theme") SituationalTheme
+    @std.Json(rename: "group") Group
+    @std.Json(rename: "sticker") Sticker
+    @std.Json(rename: "podcast") Podcast
+}

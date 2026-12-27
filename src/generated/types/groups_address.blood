@@ -1,0 +1,23 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct GroupsAddress {
+    pub additional_address: Option<str> = .None,
+    pub address: Option<str> = .None,
+    pub city_id: Option<i64> = .None,
+    pub city: Option<DatabaseCityById> = .None,
+    pub metro_station: Option<DatabaseStation> = .None,
+    pub country: Option<BaseCountry> = .None,
+    pub distance: Option<i64> = .None,
+    pub id: i64,
+    pub latitude: Option<f64> = .None,
+    pub longitude: Option<f64> = .None,
+    pub metro_station_id: Option<i64> = .None,
+    pub phone: Option<str> = .None,
+    pub time_offset: Option<i64> = .None,
+    pub timetable: Option<GroupsAddressTimetable> = .None,
+    pub title: Option<str> = .None,
+    pub work_info_status: Option<GroupsAddressWorkInfoStatus> = .None,
+    pub place_id: Option<i64> = .None,
+}

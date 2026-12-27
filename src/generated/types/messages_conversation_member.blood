@@ -1,0 +1,15 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesConversationMember {
+    pub can_kick: Option<bool> = .None,
+    pub is_restricted_to_write: Option<bool> = .None,
+    pub invited_by: Option<i64> = .None,
+    pub is_admin: Option<bool> = .None,
+    pub is_owner: Option<bool> = .None,
+    pub is_message_request: Option<bool> = .None,
+    pub join_date: Option<i64> = .None,
+    pub request_date: Option<i64> = .None,
+    pub member_id: i64,
+}

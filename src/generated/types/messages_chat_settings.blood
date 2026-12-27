@@ -1,0 +1,23 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesChatSettings {
+    pub members_count: Option<i64> = .None,
+    pub friends_count: Option<i64> = .None,
+    pub owner_id: i64,
+    pub title: str,
+    pub pinned_messages_count: Option<i64> = .None,
+    pub pinned_message: Option<MessagesPinnedMessage> = .None,
+    pub state: MessagesChatSettingsState,
+    pub photo: Option<MessagesChatSettingsPhoto> = .None,
+    pub admin_ids: Option<Vec<i64>> = .None,
+    pub active_ids: Option<Vec<i64>> = .None,
+    pub is_group_channel: Option<bool> = .None,
+    pub acl: MessagesChatSettingsAcl,
+    pub permissions: Option<MessagesChatSettingsPermissions> = .None,
+    pub is_disappearing: Option<bool> = .None,
+    pub theme: Option<str> = .None,
+    pub disappearing_chat_link: Option<str> = .None,
+    pub is_service: Option<bool> = .None,
+}

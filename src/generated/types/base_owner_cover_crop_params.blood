@@ -1,0 +1,10 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct BaseOwnerCoverCropParams {
+    pub x: Option<i64> = .None,
+    pub y: Option<i64> = .None,
+    pub width: Option<i64> = .None,
+    pub height: Option<i64> = .None,
+}

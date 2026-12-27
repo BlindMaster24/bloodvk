@@ -1,0 +1,57 @@
+namespace bloodvk.tests
+
+test "generated GroupsLongPollServer JSON roundtrip" {
+    let s = std.json.decode<bloodvk.types.GroupsLongPollServer>("{\"key\":\"k\",\"server\":\"https://lp.vk.com/wh1\",\"ts\":\"100\"}")?
+    assert s.key == "k" && s.ts == "100"
+    let enc = std.json.encode(s)
+    assert enc.contains("\"server\":\"https://lp.vk.com/wh1\"")
+}
+
+test "generated UsersUserMin decode with optional fields" {
+    let u = std.json.decode<bloodvk.types.UsersUserMin>("{\"id\":42,\"first_name\":\"Ann\"}")?
+    assert u.id == 42i64
+    assert u.first_name is .Some("Ann")
+    assert u.last_name is .None
+}
+
+test "generated enum UsersFields encodes its wire name" {
+    let f = std.json.decode<bloodvk.types.UsersFields>("\"first_name_nom\"")?
+    assert f == bloodvk.types.UsersFields.FirstNameNom
+    assert std.json.encode(f) == "\"first_name_nom\""
+}
+
+test "generated request structs decode parameters" {
+    let r = std.json.decode<bloodvk.types.GroupsGetLongPollServerRequest>("{\"group_id\":123}")?
+    assert r.group_id == 123i64
+    let s = std.json.decode<bloodvk.types.GroupsSetLongPollSettingsRequest>("{\"group_id\":1,\"enabled\":true,\"api_version\":\"5.199\",\"message_new\":true}")?
+    assert s.group_id == 1i64
+    assert s.enabled is .Some(true)
+    assert s.api_version is .Some("5.199")
+    assert s.message_new is .Some(true)
+    assert s.message_reply is .None
+}
+
+test "generated VK method catalog has 13 selected methods" {
+    let ms = bloodvk.methods.methods()
+    assert ms.len() == 13u64
+    let found_send = false
+    let found_lp = false
+    for i in 0..ms.len() {
+        let m = ms[i].clone()
+        if m.name == "messages.send" {
+            found_send = true
+            assert m.group == "messages"
+            assert m.request_type == "MessagesSendRequest"
+            assert m.response_type is .None
+            assert m.response_types.len() == 2u64
+            assert m.response_types[0u64] == "MessagesSendDeprecatedResponse"
+            assert m.response_types[1u64] == "MessagesSendUserIdsResponse"
+        }
+        if m.name == "groups.getLongPollServer" {
+            found_lp = true
+            assert m.request_type == "GroupsGetLongPollServerRequest"
+            assert m.response_type is .Some("GroupsGetLongPollServerResponse")
+        }
+    }
+    assert found_send && found_lp
+}

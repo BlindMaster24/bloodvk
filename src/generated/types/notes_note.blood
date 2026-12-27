@@ -1,0 +1,18 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct NotesNote {
+    pub read_comments: Option<i64> = .None,
+    pub can_comment: Option<i64> = .None,
+    pub comments: i64,
+    pub date: i64,
+    pub id: i64,
+    pub owner_id: i64,
+    pub text: Option<str> = .None,
+    pub text_wiki: Option<str> = .None,
+    pub title: str,
+    pub view_url: str,
+    pub privacy_view: Option<Vec<str>> = .None,
+    pub privacy_comment: Option<Vec<str>> = .None,
+}

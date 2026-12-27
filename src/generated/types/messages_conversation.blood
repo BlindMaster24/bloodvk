@@ -1,0 +1,26 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesConversation {
+    pub peer: MessagesConversationPeer,
+    pub sort_id: Option<MessagesConversationSortId> = .None,
+    pub last_message_id: i64,
+    pub last_conversation_message_id: i64,
+    pub in_read: i64,
+    pub out_read: i64,
+    pub unread_count: Option<i64> = .None,
+    pub is_marked_unread: Option<bool> = .None,
+    pub out_read_by: Option<MessagesOutReadBy> = .None,
+    pub important: Option<bool> = .None,
+    pub unanswered: Option<bool> = .None,
+    pub special_service_type: Option<str> = .None,
+    pub message_request_data: Option<MessagesMessageRequestData> = .None,
+    pub mentions: Option<Vec<i64>> = .None,
+    pub current_keyboard: Option<MessagesKeyboard> = .None,
+    pub push_settings: Option<MessagesPushSettings> = .None,
+    pub can_write: Option<MessagesConversationCanWrite> = .None,
+    pub chat_settings: Option<MessagesChatSettings> = .None,
+    @std.Json(rename: "version")
+    pub version_: i64,
+}

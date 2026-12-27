@@ -1,0 +1,185 @@
+/// Generated request structs from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+/// Request parameters for users.get.
+@derive(std.Json)
+pub struct UsersGetRequest {
+    pub user_ids: Option<Vec<std.json.Value>> = .None,
+    pub fields: Option<Vec<UsersFields>> = .None,
+    pub name_case: Option<BaseNameCase> = .None,
+    pub from_group_id: Option<i64> = .None,
+}
+
+/// Request parameters for groups.getById.
+@derive(std.Json)
+pub struct GroupsGetByIdRequest {
+    pub group_ids: Option<Vec<std.json.Value>> = .None,
+    pub group_id: Option<std.json.Value> = .None,
+    pub fields: Option<Vec<GroupsFields>> = .None,
+}
+
+/// Request parameters for groups.getLongPollServer.
+@derive(std.Json)
+pub struct GroupsGetLongPollServerRequest {
+    pub group_id: i64,
+}
+
+/// Request parameters for groups.getLongPollSettings.
+@derive(std.Json)
+pub struct GroupsGetLongPollSettingsRequest {
+    pub group_id: i64,
+}
+
+/// Request parameters for groups.setLongPollSettings.
+@derive(std.Json)
+pub struct GroupsSetLongPollSettingsRequest {
+    pub group_id: i64,
+    pub enabled: Option<bool> = .None,
+    pub api_version: Option<str> = .None,
+    pub message_new: Option<bool> = .None,
+    pub message_reply: Option<bool> = .None,
+    pub message_allow: Option<bool> = .None,
+    pub message_deny: Option<bool> = .None,
+    pub message_edit: Option<bool> = .None,
+    pub message_typing_state: Option<bool> = .None,
+    pub message_read: Option<bool> = .None,
+    pub photo_new: Option<bool> = .None,
+    pub audio_new: Option<bool> = .None,
+    pub video_new: Option<bool> = .None,
+    pub wall_reply_new: Option<bool> = .None,
+    pub wall_reply_edit: Option<bool> = .None,
+    pub wall_reply_delete: Option<bool> = .None,
+    pub wall_reply_restore: Option<bool> = .None,
+    pub wall_post_new: Option<bool> = .None,
+    pub wall_repost: Option<bool> = .None,
+    pub board_post_new: Option<bool> = .None,
+    pub board_post_edit: Option<bool> = .None,
+    pub board_post_restore: Option<bool> = .None,
+    pub board_post_delete: Option<bool> = .None,
+    pub photo_comment_new: Option<bool> = .None,
+    pub photo_comment_edit: Option<bool> = .None,
+    pub photo_comment_delete: Option<bool> = .None,
+    pub photo_comment_restore: Option<bool> = .None,
+    pub video_comment_new: Option<bool> = .None,
+    pub video_comment_edit: Option<bool> = .None,
+    pub video_comment_delete: Option<bool> = .None,
+    pub video_comment_restore: Option<bool> = .None,
+    pub market_comment_new: Option<bool> = .None,
+    pub market_comment_edit: Option<bool> = .None,
+    pub market_comment_delete: Option<bool> = .None,
+    pub market_comment_restore: Option<bool> = .None,
+    pub poll_vote_new: Option<bool> = .None,
+    pub group_join: Option<bool> = .None,
+    pub group_leave: Option<bool> = .None,
+    pub group_change_settings: Option<bool> = .None,
+    pub group_change_photo: Option<bool> = .None,
+    pub group_officers_edit: Option<bool> = .None,
+    pub user_block: Option<bool> = .None,
+    pub user_unblock: Option<bool> = .None,
+    pub like_add: Option<bool> = .None,
+    pub like_remove: Option<bool> = .None,
+    pub message_event: Option<bool> = .None,
+    pub message_reaction_event: Option<bool> = .None,
+    pub donut_subscription_create: Option<bool> = .None,
+    pub donut_subscription_prolonged: Option<bool> = .None,
+    pub donut_subscription_cancelled: Option<bool> = .None,
+    pub donut_subscription_price_changed: Option<bool> = .None,
+    pub donut_subscription_expired: Option<bool> = .None,
+    pub donut_money_withdraw: Option<bool> = .None,
+    pub donut_money_withdraw_error: Option<bool> = .None,
+}
+
+/// Request parameters for messages.send.
+@derive(std.Json)
+pub struct MessagesSendRequest {
+    pub user_id: Option<i64> = .None,
+    pub random_id: Option<i64> = .None,
+    pub peer_id: Option<i64> = .None,
+    pub peer_ids: Option<Vec<i64>> = .None,
+    pub domain: Option<str> = .None,
+    pub chat_id: Option<i64> = .None,
+    pub message: Option<str> = .None,
+    pub lat: Option<f64> = .None,
+    pub long: Option<f64> = .None,
+    pub attachment: Option<str> = .None,
+    pub reply_to: Option<i64> = .None,
+    pub forward_messages: Option<Vec<i64>> = .None,
+    pub forward: Option<MessagesForward> = .None,
+    pub sticker_id: Option<i64> = .None,
+    pub group_id: Option<i64> = .None,
+    pub keyboard: Option<MessagesKeyboard> = .None,
+    pub template: Option<str> = .None,
+    pub payload: Option<str> = .None,
+    pub content_source: Option<str> = .None,
+    pub dont_parse_links: Option<bool> = .None,
+    pub disable_mentions: Option<bool> = .None,
+    pub intent: Option<str> = .None,
+    pub subscribe_id: Option<i64> = .None,
+}
+
+/// Request parameters for messages.sendMessageEventAnswer.
+@derive(std.Json)
+pub struct MessagesSendMessageEventAnswerRequest {
+    pub event_id: str,
+    pub user_id: i64,
+    pub peer_id: i64,
+    pub event_data: Option<str> = .None,
+}
+
+/// Request parameters for messages.getHistory.
+@derive(std.Json)
+pub struct MessagesGetHistoryRequest {
+    pub offset: Option<i64> = .None,
+    pub count: Option<i64> = .None,
+    pub user_id: Option<i64> = .None,
+    pub peer_id: Option<i64> = .None,
+    pub start_message_id: Option<i64> = .None,
+    pub rev: Option<i64> = .None,
+    pub extended: Option<bool> = .None,
+    pub fields: Option<Vec<UsersFields>> = .None,
+    pub group_id: Option<i64> = .None,
+}
+
+/// Request parameters for messages.getConversationMembers.
+@derive(std.Json)
+pub struct MessagesGetConversationMembersRequest {
+    pub peer_id: i64,
+    pub offset: Option<i64> = .None,
+    pub count: Option<i64> = .None,
+    pub extended: Option<bool> = .None,
+    pub fields: Option<Vec<UsersFields>> = .None,
+    pub group_id: Option<i64> = .None,
+    pub member_ids: Option<Vec<i64>> = .None,
+}
+
+/// Request parameters for photos.getMessagesUploadServer.
+@derive(std.Json)
+pub struct PhotosGetMessagesUploadServerRequest {
+    pub peer_id: Option<i64> = .None,
+}
+
+/// Request parameters for photos.saveMessagesPhoto.
+@derive(std.Json)
+pub struct PhotosSaveMessagesPhotoRequest {
+    pub photo: str,
+    pub server: Option<i64> = .None,
+    pub hash: Option<str> = .None,
+}
+
+/// Request parameters for docs.getMessagesUploadServer.
+@derive(std.Json)
+pub struct DocsGetMessagesUploadServerRequest {
+    @std.Json(rename: "type")
+    pub type_: Option<str> = .None,
+    pub peer_id: Option<i64> = .None,
+}
+
+/// Request parameters for docs.save.
+@derive(std.Json)
+pub struct DocsSaveRequest {
+    pub file: str,
+    pub title: Option<str> = .None,
+    pub tags: Option<str> = .None,
+    pub return_tags: Option<bool> = .None,
+}
+

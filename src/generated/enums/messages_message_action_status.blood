@@ -1,0 +1,17 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum MessagesMessageActionStatus {
+    @std.Json(rename: "chat_photo_update") ChatPhotoUpdate
+    @std.Json(rename: "chat_photo_remove") ChatPhotoRemove
+    @std.Json(rename: "chat_create") ChatCreate
+    @std.Json(rename: "chat_title_update") ChatTitleUpdate
+    @std.Json(rename: "chat_invite_user") ChatInviteUser
+    @std.Json(rename: "chat_kick_user") ChatKickUser
+    @std.Json(rename: "chat_pin_message") ChatPinMessage
+    @std.Json(rename: "chat_unpin_message") ChatUnpinMessage
+    @std.Json(rename: "chat_invite_user_by_link") ChatInviteUserByLink
+    @std.Json(rename: "chat_invite_user_by_message_request") ChatInviteUserByMessageRequest
+    @std.Json(rename: "chat_screenshot") ChatScreenshot
+}

@@ -1,0 +1,11 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum GroupsAddressWorkInfoStatus {
+    @std.Json(rename: "no_information") NoInformation
+    @std.Json(rename: "temporarily_closed") TemporarilyClosed
+    @std.Json(rename: "always_opened") AlwaysOpened
+    @std.Json(rename: "timetable") Timetable
+    @std.Json(rename: "forever_closed") ForeverClosed
+}

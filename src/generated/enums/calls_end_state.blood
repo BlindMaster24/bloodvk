@@ -1,0 +1,9 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum CallsEndState {
+    @std.Json(rename: "canceled_by_initiator") CanceledByInitiator
+    @std.Json(rename: "canceled_by_receiver") CanceledByReceiver
+    @std.Json(rename: "reached") Reached
+}

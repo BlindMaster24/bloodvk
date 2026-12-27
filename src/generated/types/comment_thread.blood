@@ -1,0 +1,12 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct CommentThread {
+    pub count: i64,
+    pub items: Option<Vec<WallWallComment>> = .None,
+    pub can_post: Option<bool> = .None,
+    pub show_reply_button: Option<bool> = .None,
+    pub groups_can_post: Option<bool> = .None,
+    pub author_replied: Option<bool> = .None,
+}

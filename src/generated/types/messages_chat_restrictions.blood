@@ -1,0 +1,11 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesChatRestrictions {
+    pub admins_promote_users: Option<bool> = .None,
+    pub only_admins_edit_info: Option<bool> = .None,
+    pub only_admins_edit_pin: Option<bool> = .None,
+    pub only_admins_invite: Option<bool> = .None,
+    pub only_admins_kick: Option<bool> = .None,
+}

@@ -1,0 +1,25 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct UsersUser {
+    pub deactivated: Option<str> = .None,
+    pub first_name: Option<str> = .None,
+    pub hidden: Option<i64> = .None,
+    pub id: i64,
+    pub last_name: Option<str> = .None,
+    pub can_access_closed: Option<bool> = .None,
+    pub is_closed: Option<bool> = .None,
+    pub sex: Option<i64> = .None,
+    pub screen_name: Option<str> = .None,
+    pub photo_50: Option<str> = .None,
+    pub photo_100: Option<str> = .None,
+    pub online_info: Option<UsersOnlineInfo> = .None,
+    pub online: Option<i64> = .None,
+    pub online_mobile: Option<i64> = .None,
+    pub online_app: Option<i64> = .None,
+    pub verified: Option<i64> = .None,
+    pub trending: Option<i64> = .None,
+    pub friend_status: Option<i64> = .None,
+    pub mutual: Option<FriendsRequestsMutual> = .None,
+}

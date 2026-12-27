@@ -1,0 +1,10 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct BaseLinkButtonAction {
+    @std.Json(rename: "type")
+    pub type_: BaseLinkButtonActionType,
+    pub url: Option<str> = .None,
+    pub consume_reason: Option<str> = .None,
+}

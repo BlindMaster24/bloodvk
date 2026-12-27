@@ -1,0 +1,10 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesSendUserIdsResponseItem {
+    pub peer_id: i64,
+    pub message_id: i64,
+    pub conversation_message_id: i64,
+    pub error: Option<BaseMessageError> = .None,
+}

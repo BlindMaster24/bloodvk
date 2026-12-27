@@ -1,0 +1,14 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesMessageAction {
+    pub conversation_message_id: Option<i64> = .None,
+    pub email: Option<str> = .None,
+    pub member_id: Option<i64> = .None,
+    pub message: Option<str> = .None,
+    pub photo: Option<MessagesMessageActionPhoto> = .None,
+    pub text: Option<str> = .None,
+    @std.Json(rename: "type")
+    pub type_: MessagesMessageActionStatus,
+}

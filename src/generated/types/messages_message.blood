@@ -1,0 +1,40 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesMessage {
+    pub action: Option<MessagesActionOneOf> = .None,
+    pub admin_author_id: Option<i64> = .None,
+    pub attachments: Option<Vec<MessagesMessageAttachment>> = .None,
+    pub conversation_message_id: i64,
+    pub date: i64,
+    pub deleted: Option<i64> = .None,
+    pub from_id: i64,
+    pub fwd_messages: Option<Vec<MessagesForeignMessage>> = .None,
+    pub geo: Option<BaseGeo> = .None,
+    pub id: i64,
+    pub is_cropped: Option<bool> = .None,
+    pub keyboard: Option<MessagesKeyboard> = .None,
+    pub payload: Option<str> = .None,
+    pub text: str,
+    pub update_time: Option<i64> = .None,
+    pub is_silent: Option<bool> = .None,
+    pub is_unavailable: Option<bool> = .None,
+    @std.Json(rename: "version")
+    pub version_: i64,
+    pub out: i64,
+    pub peer_id: i64,
+    pub random_id: Option<i64> = .None,
+    pub ref: Option<str> = .None,
+    pub ref_source: Option<str> = .None,
+    pub important: Option<bool> = .None,
+    pub is_hidden: Option<bool> = .None,
+    pub members_count: Option<i64> = .None,
+    pub reply_message: Option<MessagesForeignMessage> = .None,
+    pub reaction_id: Option<i64> = .None,
+    pub reactions: Option<Vec<MessagesReactionCounterResponseItem>> = .None,
+    pub last_reaction_id: Option<i64> = .None,
+    pub is_pinned: Option<bool> = .None,
+    pub was_listened: Option<bool> = .None,
+    pub pinned_at: Option<i64> = .None,
+}
