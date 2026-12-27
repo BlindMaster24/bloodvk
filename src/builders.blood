@@ -120,3 +120,13 @@ pub fn attachment_video(owner_id: i64, media_id: i64) -> str {
 pub fn attachment_poll(owner_id: i64, poll_id: i64) -> str {
     "poll${owner_id}_${poll_id}"
 }
+
+/// Attachment string for a wall post.
+pub fn attachment_wall(owner_id: i64, post_id: i64) -> str {
+    "wall${owner_id}_${post_id}"
+}
+
+/// Attachment string for a market item.
+pub fn attachment_market(owner_id: i64, item_id: i64) -> str {
+    "market${owner_id}_${item_id}"
+}

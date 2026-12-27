@@ -1,0 +1,6 @@
+namespace bloodvk.tests
+
+test "VK wall and market attachment strings" {
+    assert bloodvk.attachment_wall(-5i64, 9i64) == "wall-5_9"
+    assert bloodvk.attachment_market(3i64, 44i64) == "market3_44"
+}
