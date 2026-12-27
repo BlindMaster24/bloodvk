@@ -11,3 +11,4 @@
 - Added send_keyboard helper combining VkKeyboard render and send_text; 1 test (35 total).
 - Added edit_text/delete_message message helpers; 1 test (36 total).
 - Added get_by_id helper for messages.getById; 1 test (37 total).
+- Added set_activity typing indicator helper; 1 test (38 total).

@@ -75,3 +75,11 @@ pub fn get_by_id(c: Client, message_ids: Vec<i64>) -> Vec<std.json.Value> needs 
     }
     out
 }
+
+/// Send a typing/activity indicator to a peer via messages.setActivity.
+pub fn set_activity(c: Client, peer_id: i64, kind: str = "typing") -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("peer_id", "${peer_id}"))
+    params.push(("type", kind.clone()))
+    c.call("messages.setActivity", params)?
+}

@@ -1,0 +1,11 @@
+namespace bloodvk.tests
+
+test "VK set_activity calls messages.setActivity" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/messages.setActivity", 200, r#"{"response":1}"#)
+        let c = bloodvk.Client.new("tok")
+        let _ = bloodvk.set_activity(c, 55i64, "typing")?
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("method/messages.setActivity") && reqs[0u64].url.contains("peer_id=55") && reqs[0u64].url.contains("type=typing")
+    }
+}
