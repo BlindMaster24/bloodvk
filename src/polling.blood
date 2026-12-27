@@ -112,3 +112,28 @@ pub fn poll_and_dispatch_once(c: Client, d: bloodvk.dispatcher.Dispatcher, mut s
     }
     Option.Some(PollDispatchResult { updates: updates.len(), handled, actions_run: actions })
 }
+
+@derive(std.Show, std.Eq)
+pub struct PollLoopResult {
+    pub steps: u64
+    pub updates: u64
+    pub handled: u64
+    pub actions_run: u64
+}
+
+/// Run up to max_steps poll/dispatch iterations.
+pub fn poll_for_steps(c: Client, d: bloodvk.dispatcher.Dispatcher, mut st: LongPollState, max_steps: u64) -> PollLoopResult needs { http.Client, bloodvk.fsm.FsmStorage } fails { VkClientError, bloodvk.fsm.FsmError } {
+    let steps: u64 = 0u64
+    let updates: u64 = 0u64
+    let handled: u64 = 0u64
+    let actions: u64 = 0u64
+    while steps < max_steps {
+        let maybe = poll_and_dispatch_once(c, d, mut st)?
+        let res = match maybe { .Some(v) => v, .None => break }
+        steps += 1u64
+        updates += res.updates
+        if res.handled > 0u64 { handled += res.handled }
+        actions += res.actions_run
+    }
+    PollLoopResult { steps, updates, handled, actions_run: actions }
+}

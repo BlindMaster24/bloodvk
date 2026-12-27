@@ -1,0 +1,17 @@
+namespace bloodvk.tests
+
+priv fn pf_h(_ctx: bloodvk.core.EventContext, _ev: bloodvk.events.MessageEvent) -> bloodvk.core.HandlerOutput {
+    bloodvk.core.HandlerOutput.handled()
+}
+
+test "VK poll_for_steps runs bounded iterations" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), bloodvk.fsm.MemoryStorage } {
+        http.ClientStubCtrl.on_get("/wh2", 200, r#"{"ts":"51","updates":[{"type":"message_new","object":{"message":{"id":1,"peer_id":2,"from_id":3,"date":4,"text":"hi"}}}]}"#)
+        let c = bloodvk.Client.new("tok")
+        let d = bloodvk.dispatcher.Dispatcher.new()
+        d.on_message(bloodvk.filters.MessageFilter.Any, pf_h)
+        let st = bloodvk.LongPollState { group_id: 55i64, key: "k", server: "https://lp/wh2", ts: "50" }
+        let res = bloodvk.poll_for_steps(c, d, mut st, 2u64)?
+        assert res.steps == 2u64 && res.updates == 2u64 && res.handled == 2u64
+    }
+}
