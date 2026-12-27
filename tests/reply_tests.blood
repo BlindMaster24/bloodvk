@@ -1,0 +1,11 @@
+namespace bloodvk.tests
+
+test "VK send_reply includes reply_to parameter" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/messages.send", 200, r#"{"response":1}"#)
+        let c = bloodvk.Client.new("tok")
+        let _ = bloodvk.send_reply(c, 2i64, 77i64, "reply", Option.None)?
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("reply_to=77") && reqs[0u64].url.contains("message=reply")
+    }
+}

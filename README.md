@@ -12,6 +12,8 @@ VK API framework for the Blood programming language, generated from a pinned sna
 - Long Poll helpers: `fetch_long_poll_server`, `build_poll_url`, `check_long_poll` with `Updates`/`Failed` outcomes.
 - aiogram-like runtime: `Dispatcher` with middleware chain, typed message handlers (`message_new`/`message_reply`/`message_edit`) and generic update handlers, filters (`Command`, `TextContains`, `Payload`, `PayloadPrefix`, `State`, `Custom`), `EventContext`, `Action.SendMessage` via `messages.send`, FSM service with in-memory storage and `FsmChange`.
 
+- Long Poll state machine + poll_and_dispatch_once, Callback API parsing/secret/confirmation/handle_callback, message_event answers, arbitrary Action.Call, rich filters (attachments, from/peer ids), message helpers (send/edit/delete/history/by-id/reply/execute/activity), 40+ tests.
+
 ## Layout
 
 - `src/` library sources; `src/generated/` generated models/enums/requests/catalog (do not edit by hand).

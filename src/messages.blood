@@ -108,3 +108,13 @@ pub fn get_history(c: Client, peer_id: i64, count: i64 = 20i64, offset: i64 = 0i
     }
     out
 }
+
+/// Send a reply to a specific message id with optional keyboard JSON.
+pub fn send_reply(c: Client, peer_id: i64, reply_to_message_id: i64, message: str, keyboard_json: Option<str> = .None) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("peer_id", "${peer_id}"))
+    params.push(("reply_to", "${reply_to_message_id}"))
+    params.push(("message", message.clone()))
+    match keyboard_json { .Some(k) => params.push(("keyboard", k.clone())), .None => {} }
+    c.call("messages.send", params)?
+}
