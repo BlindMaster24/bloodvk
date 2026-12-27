@@ -1,0 +1,7 @@
+/// Initial schema probe for the pinned VK API JSON schema.
+namespace bloodvk.tools
+
+pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text("schema/vk-api-schema/schema.json")?
+    std.sys.Stdio.write_out("vk-api-schema root schema: ${text.len} bytes\n")?
+}

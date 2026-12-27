@@ -1,0 +1,31 @@
+# bloodvk roadmap
+
+Status legend: [x] done, [~] in progress, [ ] pending.
+
+## Phase 1 — Schema and code generation
+- [~] 1.1 Repo scaffold, CI and pinned VK API JSON schema snapshot (VKCOM/vk-api-schema, MIT).
+- [ ] 1.2 Blood schema reader for VK JSON objects/methods/responses; IR and coverage audit.
+- [ ] 1.3 Deterministic generator for typed VK API models and methods (params/response, errors, optional fields).
+- [ ] 1.4 Golden and roundtrip tests for representative objects and methods.
+
+## Phase 2 — Transport and API client
+- [ ] 2.1 HTTP client on pkg/http with access_token handling, API version param, token redaction.
+- [ ] 2.2 VkError mapping (error_code, error_msg, request_params, captcha), execute batching, rate-limit backoff/retry policy.
+- [ ] 2.3 Typed Client/call helpers for core sections: users, groups, messages, photos, docs, boards, wall, friends, likes.
+
+## Phase 3 — Community bots: Long Poll and Callback
+- [ ] 3.1 groups.getLongPollServer/getLongPollSettings/setLongPollSettings wrappers.
+- [ ] 3.2 Long Poll event models (message_new/reply/edit/allow/deny, message_typing_state, wall_post_new, group_join/leave, photo_new, like_add/remove, market_order_new, poll_vote_new, etc.) and ts/key/session refresh on failed=1/2/3.
+- [ ] 3.3 Callback API webhook: verification code, secret check, event parsing, confirmation response.
+- [ ] 3.4 Dispatcher: typed handlers, filters (event type, payload, command, attachments), middleware chain, context, skip/stop.
+
+## Phase 4 — Messaging utilities
+- [ ] 4.1 Keyboards (inline, reply, one_time, keyboard buttons) and button payload/url/location/vkpay/callback builders.
+- [ ] 4.2 Attachments builders (photo, doc, audio, video, poll, link, market, graffiti, sticker) and message templates.
+- [ ] 4.3 Upload flows: photos.getMessagesUploadServer, photos.saveMessagesPhoto, docs.getMessagesUploadServer, docs.save, upload CDN POST.
+- [ ] 4.4 Random id generator, message forwarding helpers, mention/payload parsing, track/clicker links.
+
+## Phase 5 — FSM, test world and release
+- [ ] 5.1 Storage contract + Memory and SQLite storages; user/chat/peer strategies; scenes.
+- [ ] 5.2 Offline test helpers (fake VK API server/client stub, update builders, call log).
+- [ ] 5.3 Examples (echo long poll, keyboard, attachment upload, callback webhook), API docs, CHANGELOG, tag v0.1.0, awesome-blood entry.

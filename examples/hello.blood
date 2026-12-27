@@ -1,0 +1,14 @@
+/// Hello example for bloodvk.
+namespace bloodvk.examples.hello
+
+pub fn message() -> str {
+    "hello from bloodvk (VK API schema snapshot)"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${message()}\n")?
+}
+
+test "hello names the schema snapshot" {
+    assert message() == "hello from bloodvk (VK API schema snapshot)"
+}

@@ -1,0 +1,7 @@
+/// `bloodvk`: VK API framework for Blood.
+namespace bloodvk
+
+/// Pinned upstream VK API JSON schema commit.
+pub fn schema_commit() -> str {
+    "333481bd082ad747d4873ef4a77f9247097eeef0"
+}

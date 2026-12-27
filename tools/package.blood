@@ -1,0 +1,5 @@
+/// `bloodvk.tools`: schema code generators for bloodvk.
+Package {
+    name: "bloodvk.tools"
+    version: "0.1.0"
+}

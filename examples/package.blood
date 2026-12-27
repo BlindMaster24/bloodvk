@@ -1,0 +1,7 @@
+/// `bloodvk.examples`: runnable programs built on the `bloodvk` library.
+Package {
+    name: "bloodvk.examples"
+    version: "0.1.0"
+    entry: "bloodvk.examples.hello.main"
+    deps: [Dep { name: "bloodvk" }]
+}

@@ -1,0 +1,27 @@
+name: prune-caches
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Keep the newest three caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh cache list --repo "$GITHUB_REPOSITORY" --limit 100 --json id,createdAt             --jq 'sort_by(.createdAt) | reverse | .[3:] | .[].id' |
+            while read -r id; do
+              if [ -n "$id" ]; then
+                gh cache delete "$id" --repo "$GITHUB_REPOSITORY"
+              fi
+            done

@@ -1,0 +1,6 @@
+/// `bloodvk`: VK API framework for Blood with generated API models/methods, Long Poll bots and Callback API support
+/// The library package lives at the repository root; runnable programs live in `examples`.
+Package {
+    name: "bloodvk"
+    version: "0.1.0"
+}
