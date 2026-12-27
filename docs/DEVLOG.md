@@ -9,3 +9,4 @@
 - Added poll_and_dispatch_once combining long poll and dispatcher; 1 test (33 total).
 - Added execute() VK API batch helper; 1 test (34 total).
 - Added send_keyboard helper combining VkKeyboard render and send_text; 1 test (35 total).
+- Added edit_text/delete_message message helpers; 1 test (36 total).

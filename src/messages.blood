@@ -34,3 +34,21 @@ pub fn send_keyboard(c: Client, peer_id: i64, message: str, kb: VkKeyboard, atta
     let rendered = render_keyboard(kb)
     send_text(c, peer_id, message, Option.Some(rendered), attachment, Option.None)?
 }
+
+/// Edit a message text, optionally replacing its keyboard JSON.
+pub fn edit_text(c: Client, peer_id: i64, message_id: i64, message: str, keyboard_json: Option<str> = .None) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("peer_id", "${peer_id}"))
+    params.push(("message_id", "${message_id}"))
+    params.push(("message", message.clone()))
+    match keyboard_json { .Some(k) => params.push(("keyboard", k.clone())), .None => {} }
+    c.call("messages.edit", params)?
+}
+
+/// Delete a message by peer_id and message_id.
+pub fn delete_message(c: Client, peer_id: i64, message_id: i64) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("peer_id", "${peer_id}"))
+    params.push(("message_id", "${message_id}"))
+    c.call("messages.delete", params)?
+}

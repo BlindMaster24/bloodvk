@@ -1,0 +1,14 @@
+namespace bloodvk.tests
+
+test "VK edit_text and delete_message helpers call methods" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/messages.edit", 200, r#"{"response":1}"#)
+        http.ClientStubCtrl.on_get("/method/messages.delete", 200, r#"{"response":{"deleted":1}}"#)
+        let c = bloodvk.Client.new("tok")
+        let _ = bloodvk.edit_text(c, 2i64, 9i64, "new text", Option.None)?
+        let _ = bloodvk.delete_message(c, 2i64, 9i64)?
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("method/messages.edit") && reqs[0u64].url.contains("message=new%20text")
+        assert reqs[1u64].url.contains("method/messages.delete") && reqs[1u64].url.contains("message_id=9")
+    }
+}
