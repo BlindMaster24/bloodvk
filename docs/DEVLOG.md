@@ -4,3 +4,4 @@
 - Added src/messages.blood send_text helper (keyboard JSON, attachment, random_id); 1 test (28 total).
 - Added stateful Long Poll LongPollState + poll_once with failed 1/2/3 server refresh and ts update; 1 test (29 total).
 - Added MessageFilter.HasAttachment/AttachmentType filters inspecting raw attachments; 1 test (30 total).
+- Added MessageFilter.FromId and PeerId filters; 1 test (31 total).

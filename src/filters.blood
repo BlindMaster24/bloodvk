@@ -27,6 +27,8 @@ pub enum MessageFilter {
     State { state: str }
     HasAttachment
     AttachmentType { kind: str }
+    FromId { user_id: i64 }
+    PeerId { peer_id: i64 }
     Custom { func: fn(bloodvk.core.EventContext, bloodvk.events.MessageEvent) -> bool }
 }
 
@@ -75,6 +77,8 @@ pub fn matches_message(filter: MessageFilter, ctx: bloodvk.core.EventContext, ev
         }
         .HasAttachment => attachment_kind(ev.raw_message.clone(), ""),
         .AttachmentType { kind } => attachment_kind(ev.raw_message.clone(), kind),
+        .FromId { user_id } => ev.from_id == user_id,
+        .PeerId { peer_id } => ev.peer_id == peer_id,
         .Custom { func } => func(ctx, ev),
     }
 }
