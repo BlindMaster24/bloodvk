@@ -1,0 +1,31 @@
+namespace bloodvk.tests
+
+test "VK webhook handle_callback dispatches message_new and answers ok" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), bloodvk.fsm.MemoryStorage } {
+        http.ClientStubCtrl.on_get("/method/messages.send", 200, r#"{"response":1}"#)
+        let c = bloodvk.Client.new("tok")
+        let d = bloodvk.dispatcher.Dispatcher.new()
+        d.on_message(bloodvk.filters.MessageFilter.Command { name: "start" }, vk_web_h_start)
+        let body = r#"{"type":"message_new","group_id":42,"secret":"s3","object":{"message":{"id":7,"peer_id":2000000001,"from_id":5,"date":9,"text":"/start"}}}"#
+        let maybe = bloodvk.handle_callback(body, Option.Some("s3"), "code", d.clone(), c.clone())?
+        let res = match maybe { .Some(v) => v, .None => return }
+        assert res.response == "ok" && res.handled == true && res.actions_run == 1u64
+        let bad = bloodvk.handle_callback(body, Option.Some("wrong"), "code", d, c)?
+        assert bad is .None
+    }
+}
+
+priv fn vk_web_h_start(_ctx: bloodvk.core.EventContext, ev: bloodvk.events.MessageEvent) -> bloodvk.core.HandlerOutput {
+    bloodvk.core.HandlerOutput.text(ev.peer_id, "pong")
+}
+
+test "VK webhook confirmation returns code without dispatch" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), bloodvk.fsm.MemoryStorage } {
+        let c = bloodvk.Client.new("tok")
+        let d = bloodvk.dispatcher.Dispatcher.new()
+        let body = r#"{"type":"confirmation","group_id":42,"secret":"s3"}"#
+        let maybe = bloodvk.handle_callback(body, Option.Some("s3"), "code-9", d, c)?
+        let res = match maybe { .Some(v) => v, .None => return }
+        assert res.response == "code-9" && res.handled == false && res.actions_run == 0u64
+    }
+}

@@ -1,0 +1,18 @@
+/// VK Callback API webhook glue: verify secret, dispatch events and build response body.
+namespace bloodvk
+
+@derive(std.Show)
+pub struct CallbackWebhookResult {
+    pub response: str
+    pub handled: bool
+    pub actions_run: u64
+}
+
+pub fn handle_callback(body: str, expected_secret: Option<str>, confirmation_code: str, d: bloodvk.dispatcher.Dispatcher, c: bloodvk.Client) -> Option<CallbackWebhookResult> needs { http.Client, bloodvk.fsm.FsmStorage } fails { bloodvk.VkClientError, bloodvk.fsm.FsmError } {
+    let update = parse_callback(body, expected_secret) ?? return Option<CallbackWebhookResult>.None
+    if update.event_type == "confirmation" {
+        return Option.Some(CallbackWebhookResult { response: confirmation_code.clone(), handled: false, actions_run: 0u64 })
+    }
+    let report = d.dispatch(c, update.raw.clone())?
+    Option.Some(CallbackWebhookResult { response: "ok", handled: report.handled, actions_run: report.actions_run })
+}
