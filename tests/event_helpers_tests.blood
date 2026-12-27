@@ -1,0 +1,12 @@
+namespace bloodvk.tests
+
+test "VK message text and payload helpers" {
+    let raw = std.json.Value.Null
+    let msg = bloodvk.events.MessageEvent { event_type: "message_new", message_id: 1i64, peer_id: 2i64, from_id: 3i64, date: 4i64, text: Option.Some("hello"), payload: Option.Some("go"), raw_message: raw }
+    assert bloodvk.events.message_text(msg) == "hello"
+    assert bloodvk.events.has_payload(msg) == true
+    assert bloodvk.events.payload_text(msg) == "go"
+    let raw2 = std.json.Value.Null
+    let msg2 = bloodvk.events.MessageEvent { event_type: "message_new", message_id: 1i64, peer_id: 2i64, from_id: 3i64, date: 4i64, raw_message: raw2 }
+    assert bloodvk.events.message_text(msg2) == "" && bloodvk.events.has_payload(msg2) == false
+}

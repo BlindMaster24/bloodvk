@@ -81,3 +81,18 @@ pub fn as_message(env: UpdateEnvelope) -> Option<MessageEvent> {
 pub fn object_i64(object: std.json.Value, key: str) -> i64 {
     opt_i64(object, key)
 }
+
+/// Text of a message event, or empty string when absent.
+pub fn message_text(ev: MessageEvent) -> str {
+    match ev.text { .Some(t) => t.clone(), .None => "" }
+}
+
+/// True when the message carries a callback payload.
+pub fn has_payload(ev: MessageEvent) -> bool {
+    ev.payload is .Some(_)
+}
+
+/// Payload of a message event, or empty string when absent.
+pub fn payload_text(ev: MessageEvent) -> str {
+    match ev.payload { .Some(p) => p.clone(), .None => "" }
+}
