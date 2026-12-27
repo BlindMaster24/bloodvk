@@ -1,0 +1,8 @@
+namespace bloodvk.tests
+
+test "VK attachment string builders format owner and media ids" {
+    assert bloodvk.attachment_sticker(1i64, 2i64) == "sticker1_2"
+    assert bloodvk.attachment_audio(-1i64, 30i64) == "audio-1_30"
+    assert bloodvk.attachment_video(4i64, 5i64) == "video4_5"
+    assert bloodvk.attachment_poll(6i64, 7i64) == "poll6_7"
+}

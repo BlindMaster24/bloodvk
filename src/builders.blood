@@ -100,3 +100,23 @@ pub fn button_text(label: str, payload: Option<str> = .None) -> VkButton {
 pub fn button_open_app(label: str, app_id: i64, owner_id: i64, hash: Option<str> = .None) -> VkButton {
     VkButton { action: VkButtonAction { type: "open_app", label: Option.Some(label.clone()), app_id: Option.Some(app_id), owner_id: Option.Some(owner_id), hash: hash.clone() } }
 }
+
+/// Attachment string for a sticker.
+pub fn attachment_sticker(owner_id: i64, media_id: i64) -> str {
+    "sticker${owner_id}_${media_id}"
+}
+
+/// Attachment string for an audio track.
+pub fn attachment_audio(owner_id: i64, media_id: i64) -> str {
+    "audio${owner_id}_${media_id}"
+}
+
+/// Attachment string for a video.
+pub fn attachment_video(owner_id: i64, media_id: i64) -> str {
+    "video${owner_id}_${media_id}"
+}
+
+/// Attachment string for a poll.
+pub fn attachment_poll(owner_id: i64, poll_id: i64) -> str {
+    "poll${owner_id}_${poll_id}"
+}

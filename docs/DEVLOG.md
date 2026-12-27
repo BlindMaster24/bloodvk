@@ -20,3 +20,4 @@
 - Added button_open_app keyboard builder; 1 test (44 total).
 - Added MessageFilter.HasPayload; 1 test (45 total).
 - - send_attachment helper and roadmap/changelog refresh.
+- Added attachment_sticker/audio/video/poll builders; 1 test (47 total).
