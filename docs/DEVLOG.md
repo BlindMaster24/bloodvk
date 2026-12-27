@@ -27,3 +27,5 @@
 - Added get_conversation_members helper; 1 test (52 total).
 - Added events.object_str helper; 1 test (53 total).
 - Added wall/market attachment builders; 1 test (54 total).
+- Big batch: save_photo, doc_upload_server, save_doc, mark_as_read helpers; docs/ROADMAP.md 1.0 plan.
+- DEVLOG: docs/ROADMAP.md added (17->60->~140 tests/API milestones).

@@ -1,0 +1,13 @@
+namespace bloodvk.tests
+
+test "VK photo_upload_server calls photos.getMessagesUploadServer" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/photos.getMessagesUploadServer", 200, r#"{"response":{"upload_url":"https://up"}}"#)
+        let c = bloodvk.Client.new("tok")
+        let v = bloodvk.photo_upload_server(c, 55i64)?
+        let has = try { Option.Some(v.get("response")?) } catch { std.NotFound { .. } => Option<std.json.Value>.None }
+        assert has is .Some(_)
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("group_id=55")
+    }
+}

@@ -174,3 +174,43 @@ pub fn get_conversation_members(c: Client, peer_id: i64, count: i64 = 20i64, off
     }
     out
 }
+
+/// Request a photo upload server via photos.getMessagesUploadServer.
+pub fn photo_upload_server(c: Client, group_id: i64) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("group_id", "${group_id}"))
+    c.call("photos.getMessagesUploadServer", params)?
+}
+
+/// Save an uploaded photo via photos.saveMessagesPhoto.
+pub fn save_photo(c: Client, photo: str, hash: str, server: i64) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("photo", photo.clone()))
+    params.push(("hash", hash.clone()))
+    params.push(("server", "${server}"))
+    c.call("photos.saveMessagesPhoto", params)?
+}
+
+/// Request a document upload server via docs.getMessagesUploadServer.
+pub fn doc_upload_server(c: Client, group_id: i64, peer_id: i64) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("group_id", "${group_id}"))
+    params.push(("peer_id", "${peer_id}"))
+    c.call("docs.getMessagesUploadServer", params)?
+}
+
+/// Save an uploaded document via docs.save.
+pub fn save_doc(c: Client, file: str, title: str) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("file", file.clone()))
+    params.push(("title", title.clone()))
+    c.call("docs.save", params)?
+}
+
+/// Mark a conversation as read via messages.markAsRead.
+pub fn mark_as_read(c: Client, peer_id: i64, start_message_id: Option<i64> = .None) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("peer_id", "${peer_id}"))
+    match start_message_id { .Some(v) => params.push(("start_message_id", "${v}")), .None => {} }
+    c.call("messages.markAsRead", params)?
+}

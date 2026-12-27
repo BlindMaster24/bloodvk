@@ -1,0 +1,17 @@
+namespace bloodvk.tests
+
+test "VK photo save, doc upload/save and markAsRead helpers" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/photos.saveMessagesPhoto", 200, r#"{"response":[{"id":1}]}"#)
+        http.ClientStubCtrl.on_get("/method/docs.getMessagesUploadServer", 200, r#"{"response":{"upload_url":"u"}}"#)
+        http.ClientStubCtrl.on_get("/method/docs.save", 200, r#"{"response":{"type":"doc"}}"#)
+        http.ClientStubCtrl.on_get("/method/messages.markAsRead", 200, r#"{"response":1}"#)
+        let c = bloodvk.Client.new("tok")
+        let _ = bloodvk.save_photo(c, "photo-data", "h", 77i64)?
+        let _ = bloodvk.doc_upload_server(c, 5i64, 6i64)?
+        let _ = bloodvk.save_doc(c, "file-data", "title")?
+        let _ = bloodvk.mark_as_read(c, 9i64, Option.Some(10i64))?
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("server=77") && reqs[1u64].url.contains("group_id=5") && reqs[2u64].url.contains("title=title") && reqs[3u64].url.contains("start_message_id=10")
+    }
+}
