@@ -83,3 +83,28 @@ pub fn set_activity(c: Client, peer_id: i64, kind: str = "typing") -> std.json.V
     params.push(("type", kind.clone()))
     c.call("messages.setActivity", params)?
 }
+
+/// Fetch a page of conversation messages via messages.getHistory and return items.
+pub fn get_history(c: Client, peer_id: i64, count: i64 = 20i64, offset: i64 = 0i64) -> Vec<std.json.Value> needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("peer_id", "${peer_id}"))
+    params.push(("count", "${count}"))
+    params.push(("offset", "${offset}"))
+    let root = c.call("messages.getHistory", params)?
+    let out: Vec<std.json.Value> = Vec.new()
+    let response = try { Option.Some(root.get("response")?) } catch { std.NotFound { .. } => Option<std.json.Value>.None }
+    match response {
+        .Some(resp) => {
+            let items = try { Option.Some(resp.get("items")?) } catch { std.NotFound { .. } => Option<std.json.Value>.None }
+            match items {
+                .Some(v) => match v {
+                    .List { items: list } => { for i in 0..list.len() { out.push(list[i].clone()) } }
+                    _ => {}
+                }
+                .None => {}
+            }
+        }
+        .None => {}
+    }
+    out
+}

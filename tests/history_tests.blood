@@ -1,0 +1,12 @@
+namespace bloodvk.tests
+
+test "VK get_history returns items with count and offset" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/messages.getHistory", 200, r#"{"response":{"count":1,"items":[{"id":5}]}}"#)
+        let c = bloodvk.Client.new("tok")
+        let items = bloodvk.get_history(c, 2i64, 10i64, 0i64)?
+        assert items.len() == 1u64
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("method/messages.getHistory") && reqs[0u64].url.contains("peer_id=2") && reqs[0u64].url.contains("count=10")
+    }
+}
