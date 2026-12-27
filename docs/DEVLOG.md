@@ -15,3 +15,4 @@
 - Added message_event parsing and messages.sendMessageEventAnswer helper; 1 test (39 total).
 - Added get_history helper for messages.getHistory; 1 test (40 total).
 - Added send_reply helper (reply_to); 1 test (41 total); README feature summary updated.
+- Added button_text reply keyboard button builder; 1 test (42 total).

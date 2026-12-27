@@ -1,0 +1,11 @@
+namespace bloodvk.tests
+
+test "VK button_text builds text action" {
+    let kb = bloodvk.reply_keyboard(false)
+    let row: Vec<bloodvk.VkButton> = Vec.new()
+    row.push(bloodvk.button_text("Hello", Option.None))
+    row.push(bloodvk.button_text("Payload", Option.Some("p1")))
+    bloodvk.keyboard_add_row(mut kb, row)
+    let j = bloodvk.render_keyboard(kb)
+    assert j.contains("\"type\":\"text\"") && j.contains("\"label\":\"Hello\"") && j.contains("\"payload\":\"p1\"")
+}

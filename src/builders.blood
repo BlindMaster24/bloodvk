@@ -90,3 +90,8 @@ pub fn join_attachments(items: Vec<str>) -> str {
     }
     out.to_str() ?? ""
 }
+
+/// Reply-keyboard text button, optionally carrying a payload.
+pub fn button_text(label: str, payload: Option<str> = .None) -> VkButton {
+    VkButton { action: VkButtonAction { type: "text", label: Option.Some(label.clone()), payload: payload.clone() } }
+}
