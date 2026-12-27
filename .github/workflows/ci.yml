@@ -56,6 +56,8 @@ jobs:
         run: blood lint
       - name: Build echo example
         run: blood build bloodvk.examples.hello.main -o "$RUNNER_TEMP/hello"
+      - name: Build echo bot example
+        run: blood build bloodvk.examples.echo_bot.main -o "$RUNNER_TEMP/echo_bot"
       - name: Smoke test echo example
         run: |
           output="$("$RUNNER_TEMP/hello")"

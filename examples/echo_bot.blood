@@ -1,0 +1,52 @@
+/// VK Long Poll echo bot example.
+///
+/// Run with VK_GROUP_TOKEN and VK_GROUP_ID set in the environment.
+namespace bloodvk.examples.echo_bot
+
+priv fn on_message(_ctx: bloodvk.core.EventContext, ev: bloodvk.events.MessageEvent) -> bloodvk.core.HandlerOutput {
+    let text = match ev.text {
+        .Some(v) => v.clone(),
+        .None => "",
+    }
+    bloodvk.core.HandlerOutput.text(ev.peer_id, "echo: ${text}")
+}
+
+/// Entry point: long-poll VK events and echo text messages.
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, bloodvk.VkClientError, bloodvk.fsm.FsmError } {
+    let token = std.sys.Env.var_non_empty("VK_GROUP_TOKEN") ?? ""
+    let gid_text = std.sys.Env.var_non_empty("VK_GROUP_ID") ?? ""
+    let group_id: i64 = gid_text.parse_i64() ?? 0i64
+    if token.len() == 0u64 || group_id == 0i64 {
+        std.sys.Stdio.write_out("set VK_GROUP_TOKEN and VK_GROUP_ID to run the echo bot\n")?
+        return
+    }
+    provide { http.Client.Host, bloodvk.fsm.MemoryStorage } {
+        let c = bloodvk.Client.new(token)
+        let d = bloodvk.dispatcher.Dispatcher.new()
+        d.on_message(bloodvk.filters.MessageFilter.Any, on_message)
+        let srv = bloodvk.fetch_long_poll_server(c, group_id)?
+        let key = srv.key.clone()
+        let server = srv.server.clone()
+        let ts = srv.ts.clone()
+        loop {
+            match bloodvk.check_long_poll(server, key, ts, 25i64, 2i64)? {
+                .Updates { ts: new_ts, updates } => {
+                    ts = new_ts
+                    for i in 0..updates.len() {
+                        let _ = d.dispatch(c, updates[i].clone())?
+                    }
+                }
+                .Failed { code } => {
+                    if code == 1i64 || code == 2i64 || code == 3i64 {
+                        let s2 = bloodvk.fetch_long_poll_server(c, group_id)?
+                        key = s2.key.clone()
+                        server = s2.server.clone()
+                        ts = s2.ts.clone()
+                    } else {
+                        return
+                    }
+                }
+            }
+        }
+    }
+}
