@@ -1,0 +1,32 @@
+namespace bloodvk.tests
+
+test "VK keyboard builders render inline keyboard JSON" {
+    let kb = bloodvk.inline_keyboard()
+    let row: Vec<bloodvk.VkButton> = Vec.new()
+    row.push(bloodvk.button_callback("Go", "go:1"))
+    row.push(bloodvk.button_link("Site", "https://example.com"))
+    bloodvk.keyboard_add_row(mut kb, row)
+    let json = bloodvk.render_keyboard(kb)
+    assert json.contains("\"one_time\":false")
+    assert json.contains("\"inline\":true")
+    assert json.contains("\"type\":\"callback\"")
+    assert json.contains("\"payload\":\"go:1\"")
+    assert json.contains("\"type\":\"open_link\"")
+}
+
+test "VK reply keyboard, location, vkpay and attachments" {
+    let kb = bloodvk.reply_keyboard(true)
+    let row: Vec<bloodvk.VkButton> = Vec.new()
+    row.push(bloodvk.button_location())
+    row.push(bloodvk.button_callback_color("Yes", "yes", "positive"))
+    bloodvk.keyboard_add_row(mut kb, row)
+    let json = bloodvk.render_keyboard(kb)
+    assert json.contains("\"one_time\":true") && json.contains("\"inline\":false")
+    assert json.contains("\"positive\"")
+    assert bloodvk.attachment_photo(-1i64, 42i64) == "photo-1_42"
+    assert bloodvk.attachment_doc(10i64, 20i64) == "doc10_20"
+    let items: Vec<str> = Vec.new()
+    items.push("photo-1_42")
+    items.push("doc10_20")
+    assert bloodvk.join_attachments(items) == "photo-1_42,doc10_20"
+}

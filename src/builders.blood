@@ -1,0 +1,92 @@
+/// Keyboards and attachment helpers for VK bots.
+namespace bloodvk
+
+/// One VK keyboard button action.
+@derive(std.Json)
+pub struct VkButtonAction {
+    pub type: str
+    pub label: Option<str> = .None
+    pub payload: Option<str> = .None
+    pub link: Option<str> = .None
+    pub hash: Option<str> = .None
+    pub app_id: Option<i64> = .None
+    pub owner_id: Option<i64> = .None
+}
+
+/// One VK keyboard button.
+@derive(std.Json)
+pub struct VkButton {
+    pub action: VkButtonAction
+    pub color: Option<str> = .None
+}
+
+/// VK keyboard payload for messages.send`keyboard` parameter.
+@derive(std.Json)
+pub struct VkKeyboard {
+    pub one_time: bool
+    pub inline: bool
+    pub buttons: Vec<Vec<VkButton>>
+}
+
+pub fn inline_keyboard() -> VkKeyboard {
+    VkKeyboard { one_time: false, inline: true, buttons: Vec.new() }
+}
+
+pub fn reply_keyboard(one_time: bool) -> VkKeyboard {
+    VkKeyboard { one_time, inline: false, buttons: Vec.new() }
+}
+
+/// Append one row of buttons to a keyboard.
+pub fn keyboard_add_row(mut kb: VkKeyboard, row: Vec<VkButton>) {
+    kb.buttons.push(row.clone())
+}
+
+/// Callback button with payload (sent back in message_new payload field).
+pub fn button_callback(label: str, payload: str) -> VkButton {
+    VkButton { action: VkButtonAction { type: "callback", label: Option.Some(label.clone()), payload: Option.Some(payload.clone()) } }
+}
+
+/// Callback button with payload and color ("positive", "negative", "primary", "secondary").
+pub fn button_callback_color(label: str, payload: str, color: str) -> VkButton {
+    VkButton { action: VkButtonAction { type: "callback", label: Option.Some(label.clone()), payload: Option.Some(payload.clone()) }, color: Option.Some(color.clone()) }
+}
+
+/// Link button opening a URL.
+pub fn button_link(label: str, url: str) -> VkButton {
+    VkButton { action: VkButtonAction { type: "open_link", label: Option.Some(label.clone()), link: Option.Some(url.clone()) } }
+}
+
+/// Location request button (keyboard mode only).
+pub fn button_location() -> VkButton {
+    VkButton { action: VkButtonAction { type: "location" } }
+}
+
+/// VK money transfer button with hash.
+pub fn button_vkpay(hash: str) -> VkButton {
+    VkButton { action: VkButtonAction { type: "vkpay", hash: Option.Some(hash.clone()) } }
+}
+
+/// Serialize keyboard to JSON string for messages.send keyboard parameter.
+pub fn render_keyboard(kb: VkKeyboard) -> str {
+    std.json.encode(kb)
+}
+
+/// Attachment string for a photo.
+pub fn attachment_photo(owner_id: i64, media_id: i64) -> str {
+    "photo${owner_id}_${media_id}"
+}
+
+/// Attachment string for a document.
+pub fn attachment_doc(owner_id: i64, media_id: i64) -> str {
+    "doc${owner_id}_${media_id}"
+}
+
+/// Join attachment strings with commas for messages.send attachments parameter.
+pub fn join_attachments(items: Vec<str>) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..items.len() {
+        if i > 0u64 { out.push_byte(',') }
+        out.push_str(items[i].clone())
+    }
+    out.to_str() ?? ""
+}

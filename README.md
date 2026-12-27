@@ -2,7 +2,7 @@
 
 VK API framework for the Blood programming language, generated from a pinned snapshot of the VK API JSON Schema (VK API 5.199, VKCOM/vk-api-schema).
 
-Pre-alpha work in progress toward `v0.1.0`. See [docs/PLAN.md](docs/PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md).
+`v0.1.0` (pre-alpha). See [CHANGELOG.md](CHANGELOG.md). See [docs/PLAN.md](docs/PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Features implemented
 
