@@ -52,3 +52,26 @@ pub fn delete_message(c: Client, peer_id: i64, message_id: i64) -> std.json.Valu
     params.push(("message_id", "${message_id}"))
     c.call("messages.delete", params)?
 }
+
+/// Fetch messages by ids via messages.getById and return the items array.
+pub fn get_by_id(c: Client, message_ids: Vec<i64>) -> Vec<std.json.Value> needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("message_ids", query_join_i64(message_ids)))
+    let root = c.call("messages.getById", params)?
+    let out: Vec<std.json.Value> = Vec.new()
+    let response = try { Option.Some(root.get("response")?) } catch { std.NotFound { .. } => Option<std.json.Value>.None }
+    match response {
+        .Some(resp) => {
+            let items = try { Option.Some(resp.get("items")?) } catch { std.NotFound { .. } => Option<std.json.Value>.None }
+            match items {
+                .Some(v) => match v {
+                    .List { items: list } => { for i in 0..list.len() { out.push(list[i].clone()) } }
+                    _ => {}
+                }
+                .None => {}
+            }
+        }
+        .None => {}
+    }
+    out
+}
