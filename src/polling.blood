@@ -55,3 +55,36 @@ pub fn check_long_poll(server: str, key: str, ts: str, wait_seconds: i64, mode: 
     }
     LongPollResult.Updates { ts: new_ts, updates }
 }
+
+/// Stateful Long Poll cursor for one community.
+pub struct LongPollState {
+    pub group_id: i64
+    pub key: str
+    pub server: str
+    pub ts: str
+}
+
+/// Fetch initial Long Poll server/key/ts for a community.
+pub fn LongPollState.new(c: Client, group_id: i64) -> Option<LongPollState> needs { http.Client } fails { VkClientError } {
+    let srv = fetch_long_poll_server(c, group_id)?
+    Option.Some(LongPollState { group_id, key: srv.key, server: srv.server, ts: srv.ts })
+}
+
+/// Perform one poll step, updating ts; on failed 1/2/3 refreshes server and returns an empty batch.
+pub fn poll_once(c: Client, mut st: LongPollState) -> Option<Vec<std.json.Value>> needs { http.Client } fails { VkClientError } {
+    match check_long_poll(st.server.clone(), st.key.clone(), st.ts.clone(), 25i64, 2i64)? {
+        .Updates { ts, updates } => {
+            st.ts = ts
+            Option.Some(updates)
+        }
+        .Failed { code } => {
+            if code == 1i64 || code == 2i64 || code == 3i64 {
+                let srv = fetch_long_poll_server(c, st.group_id)?
+                st.key = srv.key.clone()
+                st.server = srv.server.clone()
+                st.ts = srv.ts.clone()
+            }
+            Option.Some(Vec.new())
+        }
+    }
+}

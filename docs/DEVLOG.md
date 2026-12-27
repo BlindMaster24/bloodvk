@@ -2,3 +2,4 @@
 - Added Callback API module src/callback.blood: parse_callback with secret validation, to_envelope conversion, callback_response (confirmation code vs ok); 2 tests (25 total).
 - Added src/webhook.blood handle_callback: parse+verify Callback API body, dispatch non-confirmation events via Dispatcher, return confirmation code/ok + counts; 2 tests (27 total).
 - Added src/messages.blood send_text helper (keyboard JSON, attachment, random_id); 1 test (28 total).
+- Added stateful Long Poll LongPollState + poll_once with failed 1/2/3 server refresh and ts update; 1 test (29 total).

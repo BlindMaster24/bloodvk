@@ -1,0 +1,15 @@
+namespace bloodvk.tests
+
+test "VK poll_once handles failed refresh and update batches" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/wh1", 200, r#"{"failed":2}"#)
+        http.ClientStubCtrl.on_get("/method/groups.getLongPollServer", 200, r#"{"response":{"key":"k2","server":"https://lp/wh2","ts":"50"}}"#)
+        http.ClientStubCtrl.on_get("/wh2", 200, r#"{"ts":"51","updates":[{"type":"message_new","object":{}}]}"#)
+        let c = bloodvk.Client.new("tok")
+        let st = bloodvk.LongPollState { group_id: 55i64, key: "k1", server: "https://lp/wh1", ts: "1" }
+        let first = bloodvk.poll_once(c, mut st)? ?? return
+        assert first.len() == 0u64 && st.server == "https://lp/wh2" && st.ts == "50"
+        let second = bloodvk.poll_once(c, mut st)? ?? return
+        assert second.len() == 1u64 && st.ts == "51"
+    }
+}
