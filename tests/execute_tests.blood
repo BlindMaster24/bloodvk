@@ -1,0 +1,12 @@
+namespace bloodvk.tests
+
+test "VK execute helper returns response array" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/execute", 200, r#"{"response":[1,2,3]}"#)
+        let c = bloodvk.Client.new("tok")
+        let res = bloodvk.execute(c, "return [1,2,3];")?
+        assert res.len() == 3u64
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("method/execute") && reqs[0u64].url.contains("code=")
+    }
+}

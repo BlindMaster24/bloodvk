@@ -11,3 +11,20 @@ pub fn send_text(c: Client, peer_id: i64, message: str, keyboard_json: Option<st
     match attachment { .Some(a) => params.push(("attachment", a.clone())), .None => {} }
     c.call("messages.send", params)?
 }
+
+/// Run a VK execute batch code string and return the response array items.
+pub fn execute(c: Client, code: str) -> Vec<std.json.Value> needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("code", code.clone()))
+    let root = c.call("execute", params)?
+    let out: Vec<std.json.Value> = Vec.new()
+    let resp: Option<std.json.Value> = try { Option.Some(root.get("response")?) } catch { std.NotFound { .. } => Option<std.json.Value>.None }
+    match resp {
+        .Some(v) => match v {
+            .List { items } => { for i in 0..items.len() { out.push(items[i].clone()) } }
+            _ => {}
+        }
+        .None => {}
+    }
+    out
+}
