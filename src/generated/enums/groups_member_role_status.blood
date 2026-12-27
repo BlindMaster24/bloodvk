@@ -1,0 +1,11 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum GroupsMemberRoleStatus {
+    @std.Json(rename: "moderator") Moderator
+    @std.Json(rename: "editor") Editor
+    @std.Json(rename: "administrator") Administrator
+    @std.Json(rename: "creator") Creator
+    @std.Json(rename: "advertiser") Advertiser
+}

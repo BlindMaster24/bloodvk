@@ -1,0 +1,27 @@
+namespace bloodvk.tests
+
+test "generated api.users_get builds query params and decodes" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/users.get", 200, r#"{"response":[]}"#)
+        let c = bloodvk.Client.new("tok")
+        let ids: Vec<std.json.Value> = Vec.new()
+        ids.push(std.json.Value.parse("1")?)
+        ids.push(std.json.Value.parse("2")?)
+        let fields: Vec<bloodvk.types.UsersFields> = Vec.new()
+        fields.push(bloodvk.types.UsersFields.FirstNameNom)
+        let req = bloodvk.types.UsersGetRequest { user_ids: Option.Some(ids), fields: Option.Some(fields), name_case: Option.Some(bloodvk.types.BaseNameCase.Nom), from_group_id: Option.Some(5i64) }
+        let res = bloodvk.api.users_get(c, req)?
+        assert res.response.len() == 0u64
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0].url == "https://api.vk.com/method/users.get?access_token=tok&v=5.199&user_ids=1%2C2&fields=first_name_nom&name_case=Nom&from_group_id=5"
+    }
+}
+
+test "generated api.groups_get_long_poll_server decodes response" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/groups.getLongPollServer", 200, r#"{"response":{"key":"k","server":"https://lp","ts":"3"}}"#)
+        let c = bloodvk.Client.new("tok")
+        let res = bloodvk.api.groups_get_long_poll_server(c, bloodvk.types.GroupsGetLongPollServerRequest { group_id: 55i64 })?
+        assert res.response.key == "k" && res.response.ts == "3"
+    }
+}

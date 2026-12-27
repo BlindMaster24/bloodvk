@@ -33,7 +33,7 @@ test "generated request structs decode parameters" {
 
 test "generated VK method catalog has 13 selected methods" {
     let ms = bloodvk.methods.methods()
-    assert ms.len() == 13u64
+    assert ms.len() == 17u64
     let found_send = false
     let found_lp = false
     for i in 0..ms.len() {

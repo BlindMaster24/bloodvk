@@ -1,0 +1,11 @@
+/// Generated from schema/vk-api-5.199.json. Do not edit by hand.
+namespace bloodvk.types
+
+@derive(std.Json)
+pub struct MessagesDeleteFullResponseItem {
+    pub peer_id: Option<i64> = .None,
+    pub message_id: Option<i64> = .None,
+    pub conversation_message_id: Option<i64> = .None,
+    pub response: Option<i64> = .None,
+    pub error: Option<BaseMessageError> = .None,
+}

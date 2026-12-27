@@ -183,3 +183,57 @@ pub struct DocsSaveRequest {
     pub return_tags: Option<bool> = .None,
 }
 
+/// Request parameters for messages.edit.
+@derive(std.Json)
+pub struct MessagesEditRequest {
+    pub peer_id: i64,
+    pub message: Option<str> = .None,
+    pub lat: Option<f64> = .None,
+    pub long: Option<f64> = .None,
+    pub attachment: Option<str> = .None,
+    pub keep_forward_messages: Option<bool> = .None,
+    pub keep_snippets: Option<bool> = .None,
+    pub group_id: Option<i64> = .None,
+    pub dont_parse_links: Option<bool> = .None,
+    pub disable_mentions: Option<bool> = .None,
+    pub message_id: Option<i64> = .None,
+    pub cmid: Option<i64> = .None,
+    pub template: Option<str> = .None,
+    pub keyboard: Option<str> = .None,
+}
+
+/// Request parameters for messages.delete.
+@derive(std.Json)
+pub struct MessagesDeleteRequest {
+    pub message_ids: Option<Vec<i64>> = .None,
+    pub spam: Option<bool> = .None,
+    pub reason: Option<i64> = .None,
+    pub group_id: Option<i64> = .None,
+    pub delete_for_all: Option<bool> = .None,
+    pub peer_id: Option<i64> = .None,
+    pub cmids: Option<Vec<i64>> = .None,
+}
+
+/// Request parameters for messages.getById.
+@derive(std.Json)
+pub struct MessagesGetByIdRequest {
+    pub message_ids: Option<Vec<i64>> = .None,
+    pub preview_length: Option<i64> = .None,
+    pub extended: Option<bool> = .None,
+    pub fields: Option<Vec<UsersFields>> = .None,
+    pub group_id: Option<i64> = .None,
+    pub cmids: Option<Vec<i64>> = .None,
+    pub peer_id: Option<i64> = .None,
+}
+
+/// Request parameters for groups.getMembers.
+@derive(std.Json)
+pub struct GroupsGetMembersRequest {
+    pub group_id: Option<std.json.Value> = .None,
+    pub sort: Option<str> = .None,
+    pub offset: Option<i64> = .None,
+    pub count: Option<i64> = .None,
+    pub fields: Option<Vec<UsersFields>> = .None,
+    pub filter: Option<str> = .None,
+}
+

@@ -5,8 +5,8 @@ Status legend: [x] done, [~] in progress, [ ] pending.
 ## Phase 1 — Schema and code generation
 - [x] 1.1 Repo scaffold, CI and pinned VK API JSON schema snapshot (VKCOM/vk-api-schema, API 5.199, MIT).
 - [~] 1.2 Blood schema reader over derived vk-api-5.199.json: 1067 definitions, 569 methods; closure for 13 selected methods selects 211 definitions with 0 missing.
-- [~] 1.3 Deterministic generator: 173 structs (allOf merged, required bools, refs, arrays, enums, maps/JSON fallback for multi-type/oneOf), 21 string enums, 13 typed Request structs and operation catalog with primary/all response types; error model and multi-type unions pending.
-- [~] 1.4 JSON roundtrip tests for long-poll server object, user optional fields, enum wire names, request structs and 13-method catalog (5 tests) plus hello (1 test).
+- [~] 1.3 Deterministic generator: 17-method closure -> 183 structs, 24 enums, 17 Request structs, 17 typed bloodvk.api functions and operation catalog; multi-type/oneOf fields use std.json.Value; error model typed in VkClientError.
+- [x] 1.4 Tests for models, enums, requests, 17-method catalog, generated client methods (7 tests) plus client/polling/runtime/hello (21 total).
 
 ## Phase 2 — Transport and API client
 - [~] 2.1 HTTP client core on pkg/http: method URL, access_token+v=5.199 query, percent-encoded params, timeouts; typed groups.getLongPollServer/users.get; token redaction/error msgs and rate backoff pending.

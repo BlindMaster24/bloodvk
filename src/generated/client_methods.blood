@@ -1,0 +1,684 @@
+/// Generated typed VK API client methods. Do not edit by hand.
+namespace bloodvk.api
+
+/// Call VK API method users.get.
+pub fn users_get(c: bloodvk.Client, req: bloodvk.types.UsersGetRequest) -> bloodvk.types.UsersGetResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match req.user_ids.clone() {
+        .Some(v) => params.push(("user_ids", bloodvk.query_join_json(v)))
+        .None => {}
+    }
+    match req.fields.clone() {
+        .Some(v) => params.push(("fields", bloodvk.query_join_enum(v)))
+        .None => {}
+    }
+    match req.name_case {
+        .Some(v) => params.push(("name_case", bloodvk.enum_query(v)))
+        .None => {}
+    }
+    match req.from_group_id {
+        .Some(v) => params.push(("from_group_id", "${v}"))
+        .None => {}
+    }
+    let v = c.call("users.get", params)?
+    bloodvk.decode_typed<bloodvk.types.UsersGetResponse>(v)?
+}
+
+/// Call VK API method groups.getById.
+pub fn groups_get_by_id(c: bloodvk.Client, req: bloodvk.types.GroupsGetByIdRequest) -> bloodvk.types.GroupsGetByIdObjectResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match req.group_ids.clone() {
+        .Some(v) => params.push(("group_ids", bloodvk.query_join_json(v)))
+        .None => {}
+    }
+    match req.group_id.clone() {
+        .Some(v) => params.push(("group_id", bloodvk.query_scalar_json(v)))
+        .None => {}
+    }
+    match req.fields.clone() {
+        .Some(v) => params.push(("fields", bloodvk.query_join_enum(v)))
+        .None => {}
+    }
+    let v = c.call("groups.getById", params)?
+    bloodvk.decode_typed<bloodvk.types.GroupsGetByIdObjectResponse>(v)?
+}
+
+/// Call VK API method groups.getLongPollServer.
+pub fn groups_get_long_poll_server(c: bloodvk.Client, req: bloodvk.types.GroupsGetLongPollServerRequest) -> bloodvk.types.GroupsGetLongPollServerResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("group_id", "${req.group_id}"))
+    let v = c.call("groups.getLongPollServer", params)?
+    bloodvk.decode_typed<bloodvk.types.GroupsGetLongPollServerResponse>(v)?
+}
+
+/// Call VK API method groups.getLongPollSettings.
+pub fn groups_get_long_poll_settings(c: bloodvk.Client, req: bloodvk.types.GroupsGetLongPollSettingsRequest) -> bloodvk.types.GroupsGetLongPollSettingsResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("group_id", "${req.group_id}"))
+    let v = c.call("groups.getLongPollSettings", params)?
+    bloodvk.decode_typed<bloodvk.types.GroupsGetLongPollSettingsResponse>(v)?
+}
+
+/// Call VK API method groups.setLongPollSettings.
+pub fn groups_set_long_poll_settings(c: bloodvk.Client, req: bloodvk.types.GroupsSetLongPollSettingsRequest) -> bloodvk.types.BaseOkResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("group_id", "${req.group_id}"))
+    match req.enabled {
+        .Some(v) => params.push(("enabled", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.api_version.clone() {
+        .Some(v) => params.push(("api_version", "${v}"))
+        .None => {}
+    }
+    match req.message_new {
+        .Some(v) => params.push(("message_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.message_reply {
+        .Some(v) => params.push(("message_reply", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.message_allow {
+        .Some(v) => params.push(("message_allow", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.message_deny {
+        .Some(v) => params.push(("message_deny", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.message_edit {
+        .Some(v) => params.push(("message_edit", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.message_typing_state {
+        .Some(v) => params.push(("message_typing_state", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.message_read {
+        .Some(v) => params.push(("message_read", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.photo_new {
+        .Some(v) => params.push(("photo_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.audio_new {
+        .Some(v) => params.push(("audio_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.video_new {
+        .Some(v) => params.push(("video_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.wall_reply_new {
+        .Some(v) => params.push(("wall_reply_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.wall_reply_edit {
+        .Some(v) => params.push(("wall_reply_edit", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.wall_reply_delete {
+        .Some(v) => params.push(("wall_reply_delete", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.wall_reply_restore {
+        .Some(v) => params.push(("wall_reply_restore", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.wall_post_new {
+        .Some(v) => params.push(("wall_post_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.wall_repost {
+        .Some(v) => params.push(("wall_repost", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.board_post_new {
+        .Some(v) => params.push(("board_post_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.board_post_edit {
+        .Some(v) => params.push(("board_post_edit", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.board_post_restore {
+        .Some(v) => params.push(("board_post_restore", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.board_post_delete {
+        .Some(v) => params.push(("board_post_delete", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.photo_comment_new {
+        .Some(v) => params.push(("photo_comment_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.photo_comment_edit {
+        .Some(v) => params.push(("photo_comment_edit", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.photo_comment_delete {
+        .Some(v) => params.push(("photo_comment_delete", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.photo_comment_restore {
+        .Some(v) => params.push(("photo_comment_restore", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.video_comment_new {
+        .Some(v) => params.push(("video_comment_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.video_comment_edit {
+        .Some(v) => params.push(("video_comment_edit", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.video_comment_delete {
+        .Some(v) => params.push(("video_comment_delete", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.video_comment_restore {
+        .Some(v) => params.push(("video_comment_restore", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.market_comment_new {
+        .Some(v) => params.push(("market_comment_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.market_comment_edit {
+        .Some(v) => params.push(("market_comment_edit", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.market_comment_delete {
+        .Some(v) => params.push(("market_comment_delete", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.market_comment_restore {
+        .Some(v) => params.push(("market_comment_restore", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.poll_vote_new {
+        .Some(v) => params.push(("poll_vote_new", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.group_join {
+        .Some(v) => params.push(("group_join", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.group_leave {
+        .Some(v) => params.push(("group_leave", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.group_change_settings {
+        .Some(v) => params.push(("group_change_settings", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.group_change_photo {
+        .Some(v) => params.push(("group_change_photo", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.group_officers_edit {
+        .Some(v) => params.push(("group_officers_edit", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.user_block {
+        .Some(v) => params.push(("user_block", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.user_unblock {
+        .Some(v) => params.push(("user_unblock", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.like_add {
+        .Some(v) => params.push(("like_add", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.like_remove {
+        .Some(v) => params.push(("like_remove", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.message_event {
+        .Some(v) => params.push(("message_event", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.message_reaction_event {
+        .Some(v) => params.push(("message_reaction_event", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.donut_subscription_create {
+        .Some(v) => params.push(("donut_subscription_create", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.donut_subscription_prolonged {
+        .Some(v) => params.push(("donut_subscription_prolonged", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.donut_subscription_cancelled {
+        .Some(v) => params.push(("donut_subscription_cancelled", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.donut_subscription_price_changed {
+        .Some(v) => params.push(("donut_subscription_price_changed", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.donut_subscription_expired {
+        .Some(v) => params.push(("donut_subscription_expired", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.donut_money_withdraw {
+        .Some(v) => params.push(("donut_money_withdraw", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.donut_money_withdraw_error {
+        .Some(v) => params.push(("donut_money_withdraw_error", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    let v = c.call("groups.setLongPollSettings", params)?
+    bloodvk.decode_typed<bloodvk.types.BaseOkResponse>(v)?
+}
+
+/// Call VK API method messages.send.
+pub fn messages_send(c: bloodvk.Client, req: bloodvk.types.MessagesSendRequest) -> std.json.Value needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match req.user_id {
+        .Some(v) => params.push(("user_id", "${v}"))
+        .None => {}
+    }
+    match req.random_id {
+        .Some(v) => params.push(("random_id", "${v}"))
+        .None => {}
+    }
+    match req.peer_id {
+        .Some(v) => params.push(("peer_id", "${v}"))
+        .None => {}
+    }
+    match req.peer_ids.clone() {
+        .Some(v) => params.push(("peer_ids", bloodvk.query_join_i64(v)))
+        .None => {}
+    }
+    match req.domain.clone() {
+        .Some(v) => params.push(("domain", "${v}"))
+        .None => {}
+    }
+    match req.chat_id {
+        .Some(v) => params.push(("chat_id", "${v}"))
+        .None => {}
+    }
+    match req.message.clone() {
+        .Some(v) => params.push(("message", "${v}"))
+        .None => {}
+    }
+    match req.lat {
+        .Some(v) => params.push(("lat", "${v}"))
+        .None => {}
+    }
+    match req.long {
+        .Some(v) => params.push(("long", "${v}"))
+        .None => {}
+    }
+    match req.attachment.clone() {
+        .Some(v) => params.push(("attachment", "${v}"))
+        .None => {}
+    }
+    match req.reply_to {
+        .Some(v) => params.push(("reply_to", "${v}"))
+        .None => {}
+    }
+    match req.forward_messages.clone() {
+        .Some(v) => params.push(("forward_messages", bloodvk.query_join_i64(v)))
+        .None => {}
+    }
+    match req.sticker_id {
+        .Some(v) => params.push(("sticker_id", "${v}"))
+        .None => {}
+    }
+    match req.group_id {
+        .Some(v) => params.push(("group_id", "${v}"))
+        .None => {}
+    }
+    match req.template.clone() {
+        .Some(v) => params.push(("template", "${v}"))
+        .None => {}
+    }
+    match req.payload.clone() {
+        .Some(v) => params.push(("payload", "${v}"))
+        .None => {}
+    }
+    match req.content_source.clone() {
+        .Some(v) => params.push(("content_source", "${v}"))
+        .None => {}
+    }
+    match req.dont_parse_links {
+        .Some(v) => params.push(("dont_parse_links", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.disable_mentions {
+        .Some(v) => params.push(("disable_mentions", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.intent.clone() {
+        .Some(v) => params.push(("intent", "${v}"))
+        .None => {}
+    }
+    match req.subscribe_id {
+        .Some(v) => params.push(("subscribe_id", "${v}"))
+        .None => {}
+    }
+    let v = c.call("messages.send", params)?
+    v
+}
+
+/// Call VK API method messages.sendMessageEventAnswer.
+pub fn messages_send_message_event_answer(c: bloodvk.Client, req: bloodvk.types.MessagesSendMessageEventAnswerRequest) -> bloodvk.types.BaseOkResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("event_id", "${req.event_id}"))
+    params.push(("user_id", "${req.user_id}"))
+    params.push(("peer_id", "${req.peer_id}"))
+    match req.event_data.clone() {
+        .Some(v) => params.push(("event_data", "${v}"))
+        .None => {}
+    }
+    let v = c.call("messages.sendMessageEventAnswer", params)?
+    bloodvk.decode_typed<bloodvk.types.BaseOkResponse>(v)?
+}
+
+/// Call VK API method messages.getHistory.
+pub fn messages_get_history(c: bloodvk.Client, req: bloodvk.types.MessagesGetHistoryRequest) -> bloodvk.types.MessagesGetHistoryResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match req.offset {
+        .Some(v) => params.push(("offset", "${v}"))
+        .None => {}
+    }
+    match req.count {
+        .Some(v) => params.push(("count", "${v}"))
+        .None => {}
+    }
+    match req.user_id {
+        .Some(v) => params.push(("user_id", "${v}"))
+        .None => {}
+    }
+    match req.peer_id {
+        .Some(v) => params.push(("peer_id", "${v}"))
+        .None => {}
+    }
+    match req.start_message_id {
+        .Some(v) => params.push(("start_message_id", "${v}"))
+        .None => {}
+    }
+    match req.rev {
+        .Some(v) => params.push(("rev", "${v}"))
+        .None => {}
+    }
+    match req.extended {
+        .Some(v) => params.push(("extended", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.fields.clone() {
+        .Some(v) => params.push(("fields", bloodvk.query_join_enum(v)))
+        .None => {}
+    }
+    match req.group_id {
+        .Some(v) => params.push(("group_id", "${v}"))
+        .None => {}
+    }
+    let v = c.call("messages.getHistory", params)?
+    bloodvk.decode_typed<bloodvk.types.MessagesGetHistoryResponse>(v)?
+}
+
+/// Call VK API method messages.getConversationMembers.
+pub fn messages_get_conversation_members(c: bloodvk.Client, req: bloodvk.types.MessagesGetConversationMembersRequest) -> bloodvk.types.MessagesGetConversationMembersResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("peer_id", "${req.peer_id}"))
+    match req.offset {
+        .Some(v) => params.push(("offset", "${v}"))
+        .None => {}
+    }
+    match req.count {
+        .Some(v) => params.push(("count", "${v}"))
+        .None => {}
+    }
+    match req.extended {
+        .Some(v) => params.push(("extended", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.fields.clone() {
+        .Some(v) => params.push(("fields", bloodvk.query_join_enum(v)))
+        .None => {}
+    }
+    match req.group_id {
+        .Some(v) => params.push(("group_id", "${v}"))
+        .None => {}
+    }
+    match req.member_ids.clone() {
+        .Some(v) => params.push(("member_ids", bloodvk.query_join_i64(v)))
+        .None => {}
+    }
+    let v = c.call("messages.getConversationMembers", params)?
+    bloodvk.decode_typed<bloodvk.types.MessagesGetConversationMembersResponse>(v)?
+}
+
+/// Call VK API method photos.getMessagesUploadServer.
+pub fn photos_get_messages_upload_server(c: bloodvk.Client, req: bloodvk.types.PhotosGetMessagesUploadServerRequest) -> bloodvk.types.PhotosGetMessagesUploadServerResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match req.peer_id {
+        .Some(v) => params.push(("peer_id", "${v}"))
+        .None => {}
+    }
+    let v = c.call("photos.getMessagesUploadServer", params)?
+    bloodvk.decode_typed<bloodvk.types.PhotosGetMessagesUploadServerResponse>(v)?
+}
+
+/// Call VK API method photos.saveMessagesPhoto.
+pub fn photos_save_messages_photo(c: bloodvk.Client, req: bloodvk.types.PhotosSaveMessagesPhotoRequest) -> bloodvk.types.PhotosSaveMessagesPhotoResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("photo", "${req.photo}"))
+    match req.server {
+        .Some(v) => params.push(("server", "${v}"))
+        .None => {}
+    }
+    match req.hash.clone() {
+        .Some(v) => params.push(("hash", "${v}"))
+        .None => {}
+    }
+    let v = c.call("photos.saveMessagesPhoto", params)?
+    bloodvk.decode_typed<bloodvk.types.PhotosSaveMessagesPhotoResponse>(v)?
+}
+
+/// Call VK API method docs.getMessagesUploadServer.
+pub fn docs_get_messages_upload_server(c: bloodvk.Client, req: bloodvk.types.DocsGetMessagesUploadServerRequest) -> bloodvk.types.DocsGetUploadServerResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match req.type_.clone() {
+        .Some(v) => params.push(("type", "${v}"))
+        .None => {}
+    }
+    match req.peer_id {
+        .Some(v) => params.push(("peer_id", "${v}"))
+        .None => {}
+    }
+    let v = c.call("docs.getMessagesUploadServer", params)?
+    bloodvk.decode_typed<bloodvk.types.DocsGetUploadServerResponse>(v)?
+}
+
+/// Call VK API method docs.save.
+pub fn docs_save(c: bloodvk.Client, req: bloodvk.types.DocsSaveRequest) -> bloodvk.types.DocsSaveResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("file", "${req.file}"))
+    match req.title.clone() {
+        .Some(v) => params.push(("title", "${v}"))
+        .None => {}
+    }
+    match req.tags.clone() {
+        .Some(v) => params.push(("tags", "${v}"))
+        .None => {}
+    }
+    match req.return_tags {
+        .Some(v) => params.push(("return_tags", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    let v = c.call("docs.save", params)?
+    bloodvk.decode_typed<bloodvk.types.DocsSaveResponse>(v)?
+}
+
+/// Call VK API method messages.edit.
+pub fn messages_edit(c: bloodvk.Client, req: bloodvk.types.MessagesEditRequest) -> bloodvk.types.BaseBoolResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("peer_id", "${req.peer_id}"))
+    match req.message.clone() {
+        .Some(v) => params.push(("message", "${v}"))
+        .None => {}
+    }
+    match req.lat {
+        .Some(v) => params.push(("lat", "${v}"))
+        .None => {}
+    }
+    match req.long {
+        .Some(v) => params.push(("long", "${v}"))
+        .None => {}
+    }
+    match req.attachment.clone() {
+        .Some(v) => params.push(("attachment", "${v}"))
+        .None => {}
+    }
+    match req.keep_forward_messages {
+        .Some(v) => params.push(("keep_forward_messages", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.keep_snippets {
+        .Some(v) => params.push(("keep_snippets", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.group_id {
+        .Some(v) => params.push(("group_id", "${v}"))
+        .None => {}
+    }
+    match req.dont_parse_links {
+        .Some(v) => params.push(("dont_parse_links", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.disable_mentions {
+        .Some(v) => params.push(("disable_mentions", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.message_id {
+        .Some(v) => params.push(("message_id", "${v}"))
+        .None => {}
+    }
+    match req.cmid {
+        .Some(v) => params.push(("cmid", "${v}"))
+        .None => {}
+    }
+    match req.template.clone() {
+        .Some(v) => params.push(("template", "${v}"))
+        .None => {}
+    }
+    match req.keyboard.clone() {
+        .Some(v) => params.push(("keyboard", "${v}"))
+        .None => {}
+    }
+    let v = c.call("messages.edit", params)?
+    bloodvk.decode_typed<bloodvk.types.BaseBoolResponse>(v)?
+}
+
+/// Call VK API method messages.delete.
+pub fn messages_delete(c: bloodvk.Client, req: bloodvk.types.MessagesDeleteRequest) -> bloodvk.types.MessagesDeleteFullResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match req.message_ids.clone() {
+        .Some(v) => params.push(("message_ids", bloodvk.query_join_i64(v)))
+        .None => {}
+    }
+    match req.spam {
+        .Some(v) => params.push(("spam", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.reason {
+        .Some(v) => params.push(("reason", "${v}"))
+        .None => {}
+    }
+    match req.group_id {
+        .Some(v) => params.push(("group_id", "${v}"))
+        .None => {}
+    }
+    match req.delete_for_all {
+        .Some(v) => params.push(("delete_for_all", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.peer_id {
+        .Some(v) => params.push(("peer_id", "${v}"))
+        .None => {}
+    }
+    match req.cmids.clone() {
+        .Some(v) => params.push(("cmids", bloodvk.query_join_i64(v)))
+        .None => {}
+    }
+    let v = c.call("messages.delete", params)?
+    bloodvk.decode_typed<bloodvk.types.MessagesDeleteFullResponse>(v)?
+}
+
+/// Call VK API method messages.getById.
+pub fn messages_get_by_id(c: bloodvk.Client, req: bloodvk.types.MessagesGetByIdRequest) -> bloodvk.types.MessagesGetByIdResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match req.message_ids.clone() {
+        .Some(v) => params.push(("message_ids", bloodvk.query_join_i64(v)))
+        .None => {}
+    }
+    match req.preview_length {
+        .Some(v) => params.push(("preview_length", "${v}"))
+        .None => {}
+    }
+    match req.extended {
+        .Some(v) => params.push(("extended", bloodvk.query_bool(v)))
+        .None => {}
+    }
+    match req.fields.clone() {
+        .Some(v) => params.push(("fields", bloodvk.query_join_enum(v)))
+        .None => {}
+    }
+    match req.group_id {
+        .Some(v) => params.push(("group_id", "${v}"))
+        .None => {}
+    }
+    match req.cmids.clone() {
+        .Some(v) => params.push(("cmids", bloodvk.query_join_i64(v)))
+        .None => {}
+    }
+    match req.peer_id {
+        .Some(v) => params.push(("peer_id", "${v}"))
+        .None => {}
+    }
+    let v = c.call("messages.getById", params)?
+    bloodvk.decode_typed<bloodvk.types.MessagesGetByIdResponse>(v)?
+}
+
+/// Call VK API method groups.getMembers.
+pub fn groups_get_members(c: bloodvk.Client, req: bloodvk.types.GroupsGetMembersRequest) -> bloodvk.types.GroupsGetMembersResponse needs { http.Client } fails { bloodvk.VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match req.group_id.clone() {
+        .Some(v) => params.push(("group_id", bloodvk.query_scalar_json(v)))
+        .None => {}
+    }
+    match req.sort.clone() {
+        .Some(v) => params.push(("sort", "${v}"))
+        .None => {}
+    }
+    match req.offset {
+        .Some(v) => params.push(("offset", "${v}"))
+        .None => {}
+    }
+    match req.count {
+        .Some(v) => params.push(("count", "${v}"))
+        .None => {}
+    }
+    match req.fields.clone() {
+        .Some(v) => params.push(("fields", bloodvk.query_join_enum(v)))
+        .None => {}
+    }
+    match req.filter.clone() {
+        .Some(v) => params.push(("filter", "${v}"))
+        .None => {}
+    }
+    let v = c.call("groups.getMembers", params)?
+    bloodvk.decode_typed<bloodvk.types.GroupsGetMembersResponse>(v)?
+}
+

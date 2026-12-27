@@ -154,3 +154,67 @@ pub fn users_get(c: Client, user_ids: Vec<i64>, fields: Vec<str>, name_case: str
     let v = c.call("users.get", params)?
     decode_typed<bloodvk.types.UsersGetResponse>(v)?
 }
+
+/// Format a boolean for VK query parameters (1/0).
+pub fn query_bool(v: bool) -> str {
+    if v { return "1" }
+    "0"
+}
+
+/// Format a JSON string-enum value for a query parameter (strip quotes).
+pub fn enum_query<T: std.Json>(v: T) -> str {
+    let s = std.json.encode<T>(v)
+    if s.len() >= 2u64 && s.byte(0u64) == '"' && s.byte(s.len() - 1u64) == '"' {
+        return s[1u64..s.len() - 1u64].clone()
+    }
+    s
+}
+
+/// Join enum values with commas for array query parameters.
+pub fn query_join_enum<T: std.Json + std.Clone>(items: Vec<T>) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..items.len() {
+        if i > 0u64 { out.push_byte(',') }
+        out.push_str(enum_query<T>(items[i].clone()))
+    }
+    out.to_str() ?? ""
+}
+
+/// Join signed integers with commas for array query parameters.
+pub fn query_join_i64(items: Vec<i64>) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..items.len() {
+        if i > 0u64 { out.push_byte(',') }
+        out.push_str("${items[i]}")
+    }
+    out.to_str() ?? ""
+}
+
+/// Join strings with commas for array query parameters.
+pub fn query_join_str(items: Vec<str>) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..items.len() {
+        if i > 0u64 { out.push_byte(',') }
+        out.push_str(items[i].clone())
+    }
+    out.to_str() ?? ""
+}
+
+/// Format one JSON scalar for a query parameter.
+pub fn query_scalar_json(v: std.json.Value) -> str {
+    let s = std.json.encode(v)
+    if s.len() >= 2u64 && s.byte(0u64) == '"' && s.byte(s.len() - 1u64) == '"' {
+        return s[1u64..s.len() - 1u64].clone()
+    }
+    s
+}
+
+/// Join JSON scalar values with commas for array query parameters.
+pub fn query_join_json(items: Vec<std.json.Value>) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..items.len() {
+        if i > 0u64 { out.push_byte(',') }
+        out.push_str(query_scalar_json(items[i].clone()))
+    }
+    out.to_str() ?? ""
+}

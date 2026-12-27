@@ -80,5 +80,28 @@ pub fn methods() -> Vec<VkMethodSpec> {
         v.push("DocsSaveResponse")
         v
     } })
+    out.push(VkMethodSpec { name: "messages.edit", group: "messages", request_type: "MessagesEditRequest", response_type: Option.Some("BaseBoolResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("BaseBoolResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "messages.delete", group: "messages", request_type: "MessagesDeleteRequest", response_type: Option.Some("MessagesDeleteFullResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("MessagesDeleteFullResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "messages.getById", group: "messages", request_type: "MessagesGetByIdRequest", response_type: Option.Some("MessagesGetByIdResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("MessagesGetByIdResponse")
+        v.push("MessagesGetByIdExtendedResponse")
+        v
+    } })
+    out.push(VkMethodSpec { name: "groups.getMembers", group: "groups", request_type: "GroupsGetMembersRequest", response_type: Option.Some("GroupsGetMembersResponse"), response_types: {
+        let v: Vec<str> = Vec.new()
+        v.push("GroupsGetMembersResponse")
+        v.push("GroupsGetMembersFieldsResponse")
+        v.push("GroupsGetMembersFilterResponse")
+        v
+    } })
     out
 }

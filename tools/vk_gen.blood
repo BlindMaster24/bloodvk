@@ -374,6 +374,10 @@ pub fn roots() -> Vec<str> {
     r.push("photos.saveMessagesPhoto")
     r.push("docs.getMessagesUploadServer")
     r.push("docs.save")
+    r.push("messages.edit")
+    r.push("messages.delete")
+    r.push("messages.getById")
+    r.push("groups.getMembers")
     r
 }
 
@@ -497,6 +501,17 @@ pub fn generate_all() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoErro
     cat_b.push_str("/// Generated VK API operation catalog. Do not edit by hand.\n")
     cat_b.push_str("namespace bloodvk.methods\n\n")
     cat_b.push_str("/// One selected VK API method.\npub struct VkMethodSpec {\n    pub name: str\n    pub group: str\n    pub request_type: str\n    pub response_type: Option<str>\n    pub response_types: Vec<str>\n}\n\n/// Selected VK API methods with typed requests.\npub fn methods() -> Vec<VkMethodSpec> {\n    let out: Vec<VkMethodSpec> = Vec.new()\n")
+    let enum_names = Map.new<str, bool>()
+    for i in 0..def_pairs.len() {
+        let ename = def_pairs[i].0.clone()
+        let es = def_pairs[i].1.clone()
+        if opt_get(es.clone(), "enum").is_some() && opt_str(es, "type") == "string" { enum_names.insert(ename, true) }
+    }
+    let api_b = std.bytes.Bytes.new()
+    vk_line(mut api_b, "/// Generated typed VK API client methods. Do not edit by hand.")
+    vk_line(mut api_b, "namespace bloodvk.api")
+    vk_line(mut api_b, "")
+
     for ri in 0..roots_list.len() {
         let rn = roots_list[ri].clone()
         let rname = "${pascal(rn)}Request"
@@ -550,11 +565,79 @@ pub fn generate_all() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoErro
             cat_b.push_str(", response_types: ")
             cat_b.push_str(str_vec_expr(all_response_types(m, aliases)))
             cat_b.push_str(" })\n")
+            api_b.push_str("/// Call VK API method ")
+            api_b.push_str(rn)
+            api_b.push_str(".\npub fn ")
+            api_b.push_str(snake_case(rn))
+            api_b.push_str("(c: bloodvk.Client, req: bloodvk.types.")
+            api_b.push_str(rname)
+            api_b.push_str(") -> ")
+            match primary_response(m.clone()) {
+                .Some(rt) => {
+                    api_b.push_str("bloodvk.types.")
+                    api_b.push_str(named_type(rt, aliases))
+                }
+                .None => { api_b.push_str("std.json.Value") }
+            }
+            api_b.push_str(" needs { http.Client } fails { bloodvk.VkClientError } {\n")
+            api_b.push_str("    let params: Vec<(str, str)> = Vec.new()\n")
+            match opt_get(m.clone(), "parameters") {
+                .Some(pv) => match pv {
+                    .List { items } => {
+                        for j in 0..items.len() {
+                            let pp = items[j].clone()
+                            let pn = opt_str(pp.clone(), "name")
+                            let pty = type_of(pp.clone(), aliases)
+                            let preq = opt_bool(pp.clone(), "required")
+                            let sname = sanitize_field(pn)
+                            let is_enum_scalar = false
+                            match opt_get(pp.clone(), "$$ref") {
+                                .Some(r) => { if enum_names.lookup(ref_name(r.as_str() ?? "")).is_some() { is_enum_scalar = true } }
+                                .None => {}
+                            }
+                            let is_enum_vec = false
+                            match opt_get(pp.clone(), "items") {
+                                .Some(it) => match opt_get(it, "$$ref") {
+                                    .Some(r) => { if enum_names.lookup(ref_name(r.as_str() ?? "")).is_some() { is_enum_vec = true } }
+                                    .None => {}
+                                },
+                                .None => {}
+                            }
+                            let kind = "other"
+                            if pty == "Vec<i64>" { kind = "vec_i" }
+                            else if pty == "Vec<str>" { kind = "vec_s" }
+                            else if pty == "Vec<std.json.Value>" { kind = "vec_json" }
+                            else if pty.starts_with("Vec<") && is_enum_vec { kind = "vec_enum" }
+                            else if pty == "bool" { kind = "bool" }
+                            else if pty == "std.json.Value" { kind = "json" }
+                            else if is_enum_scalar || enum_names.lookup(pty.clone()).is_some() { kind = "enum" }
+                            else if pty == "i64" || pty == "f64" || pty == "str" { kind = "scalar" }
+                            let is_copy = pty == "i64" || pty == "f64" || pty == "bool" || kind == "enum"
+                            emit_vk_query_push(mut api_b, pn, sname, kind, preq, is_copy)
+                        }
+                    }
+                    _ => {}
+                },
+                .None => {}
+            }
+            api_b.push_str("    let v = c.call(\"")
+            api_b.push_str(rn)
+            api_b.push_str("\", params)?\n")
+            match primary_response(m) {
+                .Some(rt) => {
+                    api_b.push_str("    bloodvk.decode_typed<bloodvk.types.")
+                    api_b.push_str(named_type(rt, aliases))
+                    api_b.push_str(">(v)?\n")
+                }
+                .None => { api_b.push_str("    v\n") }
+            }
+            api_b.push_str("}\n\n")
         }
     }
     cat_b.push_str("    out\n}\n")
     std.sys.write_text("src/generated/types/requests.blood", req_b.to_str() ?? "")?
     std.sys.write_text("src/generated/methods.blood", cat_b.to_str() ?? "")?
+    std.sys.write_text("src/generated/client_methods.blood", api_b.to_str() ?? "")?
     let _ = methods_pairs
     let _ = missing
     std.sys.Stdio.write_out("vk_gen: defs=${def_pairs.len()} selected=${selected.len()} structs=${struct_count} enums=${enum_count} methods=${roots_list.len()} missing=${missing}\n")?
@@ -562,4 +645,86 @@ pub fn generate_all() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoErro
 
 pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound } {
     generate_all()?
+}
+
+
+priv fn vk_line(mut b: std.bytes.Bytes, s: str) {
+    b.push_str(s)
+    b.push_byte('\n')
+}
+
+priv fn vk_expr(mut b: std.bytes.Bytes, kind: str, var_text: str) {
+    if kind == "vec_i" {
+        b.push_str("bloodvk.query_join_i64(")
+        b.push_str(var_text)
+        b.push_byte(')')
+    } else if kind == "vec_s" {
+        b.push_str("bloodvk.query_join_str(")
+        b.push_str(var_text)
+        b.push_byte(')')
+    } else if kind == "vec_json" {
+        b.push_str("bloodvk.query_join_json(")
+        b.push_str(var_text)
+        b.push_byte(')')
+    } else if kind == "vec_enum" {
+        b.push_str("bloodvk.query_join_enum(")
+        b.push_str(var_text)
+        b.push_byte(')')
+    } else if kind == "bool" {
+        b.push_str("bloodvk.query_bool(")
+        b.push_str(var_text)
+        b.push_byte(')')
+    } else if kind == "json" {
+        b.push_str("bloodvk.query_scalar_json(")
+        b.push_str(var_text)
+        b.push_byte(')')
+    } else if kind == "enum" {
+        b.push_str("bloodvk.enum_query(")
+        b.push_str(var_text)
+        b.push_byte(')')
+    } else {
+        b.push_byte('"')
+        b.push_str("$${")
+        b.push_str(var_text)
+        b.push_byte('}')
+        b.push_byte('"')
+    }
+}
+
+priv fn vk_expr_req(mut b: std.bytes.Bytes, kind: str, sname: str) {
+    if kind == "vec_i" { b.push_str("bloodvk.query_join_i64(req."); b.push_str(sname); b.push_byte(')'); return }
+    if kind == "vec_s" { b.push_str("bloodvk.query_join_str(req."); b.push_str(sname); b.push_byte(')'); return }
+    if kind == "vec_json" { b.push_str("bloodvk.query_join_json(req."); b.push_str(sname); b.push_byte(')'); return }
+    if kind == "vec_enum" { b.push_str("bloodvk.query_join_enum(req."); b.push_str(sname); b.push_byte(')'); return }
+    if kind == "bool" { b.push_str("bloodvk.query_bool(req."); b.push_str(sname); b.push_byte(')'); return }
+    if kind == "json" { b.push_str("bloodvk.query_scalar_json(req."); b.push_str(sname); b.push_byte(')'); return }
+    if kind == "enum" { b.push_str("bloodvk.enum_query(req."); b.push_str(sname); b.push_byte(')'); return }
+    b.push_byte('"'); b.push_str("$${"); b.push_str("req."); b.push_str(sname); b.push_byte('}'); b.push_byte('"')
+}
+
+priv fn emit_vk_query_push(mut b: std.bytes.Bytes, pname: str, sname: str, kind: str, required: bool, is_copy: bool) {
+    if kind == "other" { return }
+    if required {
+        b.push_str("    params.push((")
+        b.push_byte('"')
+        b.push_str(pname)
+        b.push_byte('"')
+        b.push_str(", ")
+        vk_expr_req(mut b, kind, sname)
+        vk_line(mut b, "))")
+    } else {
+        b.push_str("    match req.")
+        b.push_str(sname)
+        if !is_copy { b.push_str(".clone()") }
+        vk_line(mut b, " {")
+        b.push_str("        .Some(v) => params.push((")
+        b.push_byte('"')
+        b.push_str(pname)
+        b.push_byte('"')
+        b.push_str(", ")
+        vk_expr(mut b, kind, "v")
+        vk_line(mut b, "))")
+        vk_line(mut b, "        .None => {}")
+        vk_line(mut b, "    }")
+    }
 }
