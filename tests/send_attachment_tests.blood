@@ -1,0 +1,11 @@
+namespace bloodvk.tests
+
+test "VK send_attachment passes attachment" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/messages.send", 200, r#"{"response":1}"#)
+        let c = bloodvk.Client.new("tok")
+        let _ = bloodvk.send_attachment(c, 2i64, "photo-1_2", Option.Some("pic"))?
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("attachment=photo-1_2") && reqs[0u64].url.contains("message=pic")
+    }
+}

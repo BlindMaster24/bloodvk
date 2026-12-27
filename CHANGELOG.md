@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- send_attachment helper and roadmap/changelog refresh.
+
 ## [0.1.0] - 2026-12-27
 
 First public pre-alpha release, on Blood 0.0.23.

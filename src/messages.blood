@@ -118,3 +118,9 @@ pub fn send_reply(c: Client, peer_id: i64, reply_to_message_id: i64, message: st
     match keyboard_json { .Some(k) => params.push(("keyboard", k.clone())), .None => {} }
     c.call("messages.send", params)?
 }
+
+/// Send a message carrying an attachment string, with optional text.
+pub fn send_attachment(c: Client, peer_id: i64, attachment: str, message: Option<str> = .None) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let text = match message { .Some(v) => v.clone(), .None => "" }
+    send_text(c, peer_id, text, Option.None, Option.Some(attachment.clone()), Option.None)?
+}
