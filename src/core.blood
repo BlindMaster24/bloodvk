@@ -21,6 +21,7 @@ pub enum HandlerResult {
 
 pub enum Action {
     SendMessage { peer_id: i64, message: str }
+    Call { method: str, params: Vec<(str, str)> }
 }
 
 pub struct HandlerOutput {
@@ -40,6 +41,18 @@ pub fn HandlerOutput.text(peer_id: i64, message: str) -> HandlerOutput {
     actions.push(Action.SendMessage { peer_id, message: message.clone() })
     HandlerOutput { result: HandlerResult.Handled, fsm: bloodvk.fsm.FsmChange.Keep, actions }
 }
+/// Build an arbitrary VK API call action.
+pub fn Action.call(method: str, params: Vec<(str, str)>) -> Action {
+    Action.Call { method: method.clone(), params: params.clone() }
+}
+
+/// Handled output that runs one arbitrary VK API call.
+pub fn HandlerOutput.call_action(method: str, params: Vec<(str, str)>) -> HandlerOutput {
+    let actions: Vec<Action> = Vec.new()
+    actions.push(Action.call(method, params))
+    HandlerOutput { result: HandlerResult.Handled, fsm: bloodvk.fsm.FsmChange.Keep, actions }
+}
+
 pub fn HandlerOutput.with_fsm(out: HandlerOutput, change: bloodvk.fsm.FsmChange) -> HandlerOutput {
     HandlerOutput { result: out.result, fsm: change.clone(), actions: out.actions.clone() }
 }

@@ -68,6 +68,10 @@ priv fn run_actions(c: bloodvk.Client, actions: Vec<bloodvk.core.Action>) -> u64
                 let _ = c.call("messages.send", params)?
                 count += 1u64
             }
+            .Call { method, params } => {
+                let _ = c.call(method.clone(), params.clone())?
+                count += 1u64
+            }
         }
     }
     count

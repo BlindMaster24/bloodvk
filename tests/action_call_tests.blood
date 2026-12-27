@@ -1,0 +1,22 @@
+namespace bloodvk.tests
+
+priv fn act_h_start(_ctx: bloodvk.core.EventContext, _ev: bloodvk.events.MessageEvent) -> bloodvk.core.HandlerOutput {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("peer_id", "2"))
+    params.push(("message", "hi"))
+    bloodvk.core.HandlerOutput.call_action("messages.send", params)
+}
+
+test "VK dispatcher executes arbitrary Call action" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), bloodvk.fsm.MemoryStorage } {
+        http.ClientStubCtrl.on_get("/method/messages.send", 200, r#"{"response":1}"#)
+        let c = bloodvk.Client.new("tok")
+        let d = bloodvk.dispatcher.Dispatcher.new()
+        d.on_message(bloodvk.filters.MessageFilter.Any, act_h_start)
+        let body = r#"{"type":"message_new","group_id":42,"object":{"message":{"id":1,"peer_id":2,"from_id":3,"date":4,"text":"hi"}}}"#
+        let report = d.dispatch(c, std.json.Value.parse(body)?)?
+        assert report.handled && report.actions_run == 1u64
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("peer_id=2") && reqs[0u64].url.contains("message=hi")
+    }
+}

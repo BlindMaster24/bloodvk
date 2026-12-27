@@ -5,3 +5,4 @@
 - Added stateful Long Poll LongPollState + poll_once with failed 1/2/3 server refresh and ts update; 1 test (29 total).
 - Added MessageFilter.HasAttachment/AttachmentType filters inspecting raw attachments; 1 test (30 total).
 - Added MessageFilter.FromId and PeerId filters; 1 test (31 total).
+- Extended Action with Call { method, params } and HandlerOutput.call_action; dispatcher runs arbitrary VK API calls; 1 test (32 total).
