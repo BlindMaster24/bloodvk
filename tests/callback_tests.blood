@@ -1,0 +1,21 @@
+namespace bloodvk.tests
+
+test "VK callback parses secret, confirmation and envelope" {
+    let body = r#"{"type":"confirmation","group_id":42,"secret":"s3"}"#
+    let u = bloodvk.parse_callback(body, Option.Some("s3")) ?? return
+    assert u.event_type == "confirmation" && u.group_id == 42i64 && u.secret is .Some("s3")
+    assert bloodvk.callback_response(u, "code-123") == "code-123"
+    assert bloodvk.parse_callback(body, Option.Some("wrong")) is .None
+    assert bloodvk.parse_callback(body, Option.None) is .Some(_)
+}
+
+test "VK callback message_new converts to envelope and message event" {
+    let body = r#"{"type":"message_new","group_id":42,"secret":"s3","object":{"message":{"id":7,"peer_id":2000000001,"from_id":5,"date":9,"text":"/start"}}}"#
+    let u = bloodvk.parse_callback(body, Option.Some("s3")) ?? return
+    assert bloodvk.callback_response(u.clone(), "unused") == "ok"
+    let env = bloodvk.to_envelope(u)
+    assert env.event_type == "message_new" && env.group_id == 42i64
+    let msg = bloodvk.events.as_message(env) ?? return
+    assert msg.message_id == 7i64 && msg.peer_id == 2000000001i64
+    assert msg.text is .Some("/start")
+}

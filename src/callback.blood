@@ -1,0 +1,63 @@
+/// VK Callback API webhook parsing, secret validation and response bodies.
+namespace bloodvk
+
+@derive(std.Show)
+pub struct CallbackUpdate {
+    pub event_type: str
+    pub group_id: i64
+    pub object: std.json.Value
+    pub raw: std.json.Value
+    pub secret: Option<str> = .None
+}
+
+priv fn cb_field(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try { .Some(v.get(key)?) } catch { std.NotFound { .. } => .None }
+}
+
+/// Parse a Callback API JSON body and validate the secret when expected_secret is set.
+pub fn parse_callback(body: str, expected_secret: Option<str>) -> Option<CallbackUpdate> {
+    let root = try { std.json.Value.parse(body)? } catch { std.json.Bad { .. } => return Option<CallbackUpdate>.None }
+    if !root.is_object() { return Option<CallbackUpdate>.None }
+    let secret: Option<str> = match cb_field(root.clone(), "secret") {
+        .Some(v) => v.as_str(),
+        .None => Option<str>.None,
+    }
+    match expected_secret {
+        .Some(exp) => {
+            match secret.clone() {
+                .Some(got) => if got != exp { return Option<CallbackUpdate>.None },
+                .None => return Option<CallbackUpdate>.None,
+            }
+        }
+        .None => {}
+    }
+    let event_type = match cb_field(root.clone(), "type") {
+        .Some(v) => match v.as_str() { .Some(s) => s.clone(), .None => return Option<CallbackUpdate>.None },
+        .None => return Option<CallbackUpdate>.None,
+    }
+    let group_id = match cb_field(root.clone(), "group_id") {
+        .Some(v) => v.as_i64() ?? 0i64,
+        .None => 0i64,
+    }
+    let object = match cb_field(root.clone(), "object") {
+        .Some(v) => v.clone(),
+        .None => std.json.Value.Null,
+    }
+    Option.Some(CallbackUpdate { event_type, group_id, object, raw: root, secret })
+}
+
+/// Convert a CallbackUpdate into the common Long Poll/Callback event envelope.
+pub fn to_envelope(update: CallbackUpdate) -> bloodvk.events.UpdateEnvelope {
+    bloodvk.events.UpdateEnvelope {
+        event_type: update.event_type.clone(),
+        group_id: update.group_id,
+        event_id: "",
+        object: update.object.clone(),
+        raw: update.raw.clone(),
+    }
+}
+
+/// Build the HTTP body VK Callback API expects: confirmation code for confirmation, "ok" otherwise.
+pub fn callback_response(update: CallbackUpdate, confirmation_code: str) -> str {
+    if update.event_type == "confirmation" { confirmation_code.clone() } else { "ok" }
+}
