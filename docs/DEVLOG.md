@@ -21,3 +21,4 @@
 - Added MessageFilter.HasPayload; 1 test (45 total).
 - - send_attachment helper and roadmap/changelog refresh.
 - Added attachment_sticker/audio/video/poll builders; 1 test (47 total).
+- Added events.is_event helper and LongPollState.new test; 2 tests (49 total).

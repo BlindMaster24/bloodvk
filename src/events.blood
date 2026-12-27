@@ -96,3 +96,8 @@ pub fn has_payload(ev: MessageEvent) -> bool {
 pub fn payload_text(ev: MessageEvent) -> str {
     match ev.payload { .Some(p) => p.clone(), .None => "" }
 }
+
+/// True when the envelope has the given event_type.
+pub fn is_event(env: UpdateEnvelope, event_type: str) -> bool {
+    env.event_type == event_type
+}

@@ -1,0 +1,19 @@
+namespace bloodvk.tests
+
+test "VK LongPollState.new initializes from long poll server" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/groups.getLongPollServer", 200, r#"{"response":{"key":"k","server":"https://lp","ts":"5"}}"#)
+        let c = bloodvk.Client.new("tok")
+        let maybe = bloodvk.LongPollState.new(c, 55i64)?
+        let st = match maybe { .Some(v) => v, .None => return }
+        assert st.group_id == 55i64 && st.key == "k" && st.server == "https://lp" && st.ts == "5"
+    }
+}
+
+test "VK is_event checks envelope event type" {
+    let raw = std.json.Value.parse(r#"{"type":"message_new","group_id":1,"object":{}}"#)?
+    let env = bloodvk.events.parse_update(raw) ?? return
+    assert bloodvk.events.is_event(env, "message_new") == true
+    let env2 = bloodvk.events.parse_update(std.json.Value.parse(r#"{"type":"message_allow","group_id":1,"object":{}}"#)?) ?? return
+    assert bloodvk.events.is_event(env2, "message_new") == false
+}
