@@ -214,3 +214,61 @@ pub fn mark_as_read(c: Client, peer_id: i64, start_message_id: Option<i64> = .No
     match start_message_id { .Some(v) => params.push(("start_message_id", "${v}")), .None => {} }
     c.call("messages.markAsRead", params)?
 }
+
+/// Publish a post on a wall via wall.post.
+pub fn wall_post(c: Client, owner_id: i64, message: str, attachments: Option<str> = .None) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("owner_id", "${owner_id}"))
+    params.push(("message", message.clone()))
+    match attachments { .Some(a) => params.push(("attachments", a.clone())), .None => {} }
+    c.call("wall.post", params)?
+}
+
+/// Fetch a wall page via wall.get.
+pub fn wall_get(c: Client, owner_id: i64, count: i64 = 20i64, offset: i64 = 0i64) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("owner_id", "${owner_id}"))
+    params.push(("count", "${count}"))
+    params.push(("offset", "${offset}"))
+    c.call("wall.get", params)?
+}
+
+/// Fetch friend ids via friends.get.
+pub fn friends_get(c: Client, count: i64 = 100i64) -> Vec<std.json.Value> needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("count", "${count}"))
+    let root = c.call("friends.get", params)?
+    let out: Vec<std.json.Value> = Vec.new()
+    let resp = try { Option.Some(root.get("response")?) } catch { std.NotFound { .. } => Option<std.json.Value>.None }
+    match resp {
+        .Some(v) => match v {
+            .List { items: list } => { for i in 0..list.len() { out.push(list[i].clone()) } }
+            _ => {
+                let items = try { Option.Some(v.get("items")?) } catch { std.NotFound { .. } => Option<std.json.Value>.None }
+                match items {
+                    .Some(iv) => match iv {
+                        .List { items: list } => { for i in 0..list.len() { out.push(list[i].clone()) } }
+                        _ => {}
+                    }
+                    .None => {}
+                }
+            }
+        }
+        .None => {}
+    }
+    out
+}
+
+/// Fetch conversations page via messages.getConversations.
+pub fn get_conversations(c: Client, count: i64 = 20i64, offset: i64 = 0i64) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("count", "${count}"))
+    params.push(("offset", "${offset}"))
+    c.call("messages.getConversations", params)?
+}
+
+/// Fetch account profile info via account.getProfileInfo.
+pub fn get_profile_info(c: Client) -> std.json.Value needs { http.Client } fails { VkClientError } {
+    let params: Vec<(str, str)> = Vec.new()
+    c.call("account.getProfileInfo", params)?
+}

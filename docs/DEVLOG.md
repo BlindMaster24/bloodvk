@@ -29,3 +29,4 @@
 - Added wall/market attachment builders; 1 test (54 total).
 - Big batch: save_photo, doc_upload_server, save_doc, mark_as_read helpers; docs/ROADMAP.md 1.0 plan.
 - DEVLOG: docs/ROADMAP.md added (17->60->~140 tests/API milestones).
+- Added wall_post/wall_get/friends_get/get_conversations/get_profile_info helpers; 1 test (57 total).
