@@ -1,0 +1,10 @@
+namespace bloodvk.tests
+
+test "VK filters detect attachments by presence and kind" {
+    let raw = std.json.Value.parse(r#"{"id":1,"peer_id":2,"from_id":3,"date":4,"text":"pic","attachments":[{"type":"photo"},{"type":"doc"}]}"#)?
+    let msg = bloodvk.events.MessageEvent { event_type: "message_new", message_id: 1i64, peer_id: 2i64, from_id: 3i64, date: 4i64, raw_message: raw }
+    let ctx = bloodvk.core.EventContext { event_type: "message_new", group_id: 1i64, event_id: "e" }
+    assert bloodvk.filters.matches_message(bloodvk.filters.MessageFilter.HasAttachment, ctx, msg) == true
+    assert bloodvk.filters.matches_message(bloodvk.filters.MessageFilter.AttachmentType { kind: "photo" }, ctx, msg) == true
+    assert bloodvk.filters.matches_message(bloodvk.filters.MessageFilter.AttachmentType { kind: "audio" }, ctx, msg) == false
+}

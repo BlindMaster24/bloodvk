@@ -25,6 +25,8 @@ pub enum MessageFilter {
     Payload { data: str }
     PayloadPrefix { prefix: str }
     State { state: str }
+    HasAttachment
+    AttachmentType { kind: str }
     Custom { func: fn(bloodvk.core.EventContext, bloodvk.events.MessageEvent) -> bool }
 }
 
@@ -71,6 +73,34 @@ pub fn matches_message(filter: MessageFilter, ctx: bloodvk.core.EventContext, ev
             .Some(cur) => cur == state,
             .None => false,
         }
+        .HasAttachment => attachment_kind(ev.raw_message.clone(), ""),
+        .AttachmentType { kind } => attachment_kind(ev.raw_message.clone(), kind),
         .Custom { func } => func(ctx, ev),
+    }
+}
+
+priv fn vk_attach_field(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try { .Some(v.get(key)?) } catch { std.NotFound { .. } => Option<std.json.Value>.None }
+}
+
+priv fn attachment_kind(raw: std.json.Value, kind: str) -> bool {
+    match vk_attach_field(raw, "attachments") {
+        .Some(av) => match av {
+            .List { items } => {
+                for i in 0..items.len() {
+                    let item = items[i].clone()
+                    match vk_attach_field(item, "type") {
+                        .Some(tv) => match tv.as_str() {
+                            .Some(t) => if kind.len() == 0u64 || t == kind { return true },
+                            .None => {}
+                        },
+                        .None => {}
+                    }
+                }
+                false
+            }
+            _ => false
+        }
+        .None => false,
     }
 }
