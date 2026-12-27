@@ -1,0 +1,15 @@
+namespace bloodvk.tests
+
+test "VK message_event parse and answer_event call" {
+    let raw = std.json.Value.parse(r#"{"type":"message_event","group_id":42,"object":{"user_id":7,"peer_id":2000000001,"event_id":"ev1","payload":"go","conversation_message_id":5}}"#)?
+    let env = bloodvk.events.parse_update(raw) ?? return
+    let ev = bloodvk.as_message_event(env) ?? return
+    assert ev.user_id == 7i64 && ev.peer_id == 2000000001i64 && ev.event_id == "ev1" && ev.payload is .Some("go")
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/method/messages.sendMessageEventAnswer", 200, r#"{"response":1}"#)
+        let c = bloodvk.Client.new("tok")
+        let _ = bloodvk.answer_event(c, ev, Option.Some("{\"type\":\"show_snackbar\"}"))?
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.contains("event_id=ev1") && reqs[0u64].url.contains("user_id=7")
+    }
+}
