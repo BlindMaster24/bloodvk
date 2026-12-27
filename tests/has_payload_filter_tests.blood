@@ -1,0 +1,11 @@
+namespace bloodvk.tests
+
+test "VK MessageFilter.HasPayload checks payload presence" {
+    let raw = std.json.Value.Null
+    let withp = bloodvk.events.MessageEvent { event_type: "message_new", message_id: 1i64, peer_id: 2i64, from_id: 3i64, date: 4i64, payload: Option.Some("p"), raw_message: raw }
+    let raw2 = std.json.Value.Null
+    let without = bloodvk.events.MessageEvent { event_type: "message_new", message_id: 1i64, peer_id: 2i64, from_id: 3i64, date: 4i64, raw_message: raw2 }
+    let ctx = bloodvk.core.EventContext { event_type: "message_new", group_id: 1i64, event_id: "e" }
+    assert bloodvk.filters.matches_message(bloodvk.filters.MessageFilter.HasPayload, ctx, withp) == true
+    assert bloodvk.filters.matches_message(bloodvk.filters.MessageFilter.HasPayload, ctx, without) == false
+}

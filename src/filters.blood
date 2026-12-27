@@ -29,6 +29,7 @@ pub enum MessageFilter {
     AttachmentType { kind: str }
     FromId { user_id: i64 }
     PeerId { peer_id: i64 }
+    HasPayload
     Custom { func: fn(bloodvk.core.EventContext, bloodvk.events.MessageEvent) -> bool }
 }
 
@@ -79,6 +80,7 @@ pub fn matches_message(filter: MessageFilter, ctx: bloodvk.core.EventContext, ev
         .AttachmentType { kind } => attachment_kind(ev.raw_message.clone(), kind),
         .FromId { user_id } => ev.from_id == user_id,
         .PeerId { peer_id } => ev.peer_id == peer_id,
+        .HasPayload => ev.payload is .Some(_),
         .Custom { func } => func(ctx, ev),
     }
 }
