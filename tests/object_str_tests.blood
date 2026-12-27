@@ -1,0 +1,8 @@
+namespace bloodvk.tests
+
+test "VK events.object_str reads string fields" {
+    let obj = std.json.Value.parse(r#"{"key":"val","num":5}"#)?
+    assert bloodvk.events.object_str(obj.clone(), "key") is .Some("val")
+    assert bloodvk.events.object_str(obj.clone(), "num") is .None
+    assert bloodvk.events.object_str(obj, "missing") is .None
+}

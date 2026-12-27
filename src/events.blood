@@ -101,3 +101,11 @@ pub fn payload_text(ev: MessageEvent) -> str {
 pub fn is_event(env: UpdateEnvelope, event_type: str) -> bool {
     env.event_type == event_type
 }
+
+/// Read a string field from a raw event object.
+pub fn object_str(object: std.json.Value, key: str) -> Option<str> {
+    match field(object, key) {
+        .Some(v) => v.as_str(),
+        .None => Option<str>.None,
+    }
+}

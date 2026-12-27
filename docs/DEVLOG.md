@@ -25,3 +25,4 @@
 - Added get_members helper for groups.getMembers; 1 test (50 total).
 - Added poll_for_steps bounded loop runner; 1 test (51 total).
 - Added get_conversation_members helper; 1 test (52 total).
+- Added events.object_str helper; 1 test (53 total).
