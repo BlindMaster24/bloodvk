@@ -88,3 +88,27 @@ pub fn poll_once(c: Client, mut st: LongPollState) -> Option<Vec<std.json.Value>
         }
     }
 }
+
+@derive(std.Show, std.Eq)
+pub struct PollDispatchResult {
+    pub updates: u64
+    pub handled: u64
+    pub actions_run: u64
+}
+
+/// Poll once and dispatch every received update through the dispatcher.
+pub fn poll_and_dispatch_once(c: Client, d: bloodvk.dispatcher.Dispatcher, mut st: LongPollState) -> Option<PollDispatchResult> needs { http.Client, bloodvk.fsm.FsmStorage } fails { VkClientError, bloodvk.fsm.FsmError } {
+    let maybe = poll_once(c, mut st)?
+    let updates = match maybe {
+        .Some(v) => v,
+        .None => return Option<PollDispatchResult>.None,
+    }
+    let handled: u64 = 0u64
+    let actions: u64 = 0u64
+    for i in 0..updates.len() {
+        let rep = d.dispatch(c, updates[i].clone())?
+        if rep.handled { handled += 1u64 }
+        actions += rep.actions_run
+    }
+    Option.Some(PollDispatchResult { updates: updates.len(), handled, actions_run: actions })
+}
