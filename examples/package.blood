@@ -3,5 +3,6 @@ Package {
     name: "bloodvk.examples"
     version: "0.1.0"
     entry: "bloodvk.examples.hello.main"
-    deps: [Dep { name: "bloodvk", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }]
+    deps: [Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "tls", source: .Blood, caps: [.Fs] }, Dep { name: "bloodvk", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }]
 }

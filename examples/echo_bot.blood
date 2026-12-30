@@ -20,7 +20,7 @@ pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, bloo
         std.sys.Stdio.write_out("set VK_GROUP_TOKEN and VK_GROUP_ID to run the echo bot\n")?
         return
     }
-    provide { http.Client.Host, bloodvk.fsm.MemoryStorage } {
+    provide { tls.Unaudited, http.Client.Host, bloodvk.fsm.MemoryStorage } {
         let c = bloodvk.Client.new(token)
         let d = bloodvk.dispatcher.Dispatcher.new()
         d.on_message(bloodvk.filters.MessageFilter.Any, on_message)

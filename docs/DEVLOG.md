@@ -30,3 +30,4 @@
 - Big batch: save_photo, doc_upload_server, save_doc, mark_as_read helpers; docs/ROADMAP.md 1.0 plan.
 - DEVLOG: docs/ROADMAP.md added (17->60->~140 tests/API milestones).
 - Added wall_post/wall_get/friends_get/get_conversations/get_profile_info helpers; 1 test (57 total).
+- Engine update 0.0.25 -> 0.0.27: bumped toolchain to 0.0.27, package.lock to 635fdfc3b31d, CI setup-blood pin to v0.0.27, added source: .Blood to root Grants, direct tls dependency and tls.Unaudited in echo_bot example, direct http dependency in examples/package.blood; 57 tests passed, check/lint/build and deterministic generator green.

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Upgraded to Blood 0.0.27: package.lock at commit 635fdfc3b31d, CI setup-blood pin, `source: .Blood` root Grants, direct `tls` dependency with `tls.Unaudited` in examples/echo_bot.blood, examples direct `http` dependency; 57 tests pass with check/lint/build green.
+
 - send_attachment helper and roadmap/changelog refresh.
 
 ## [0.1.0] - 2026-12-27
