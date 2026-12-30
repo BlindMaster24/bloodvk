@@ -8,7 +8,7 @@
   "url": "https://github.com/BlindMaster24/bloodvk",
   "repository": { "type": "git", "url": "https://github.com/BlindMaster24/bloodvk" },
   "license": "MIT",
-  "blood": { "testedVersions": ["0.0.27"], "notes": "Pre-alpha work in progress; current main tested on Blood 0.0.27." },
+  "blood": { "testedVersions": ["0.0.27", "0.0.28"], "notes": "Pre-alpha work in progress; current main tested on Blood 0.0.28." },
   "maturity": "experimental",
   "topics": ["vk", "vk-api", "bots", "long-poll", "callback-api"],
   "maintainers": [{ "github": "BlindMaster24" }],

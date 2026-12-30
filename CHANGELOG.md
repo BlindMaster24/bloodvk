@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Upgraded pinned Blood toolchain to 0.0.28: workspace.blood, package.lock at commit c3b7430d145ebedb7248e0b92a86780d14c8c211, CI setup-blood pin; no OpenSSL backend usage (tls.Unaudited remains), docs and resource metadata synced; check/test/lint/build green.
+
 - Upgraded to Blood 0.0.27: package.lock at commit 635fdfc3b31d, CI setup-blood pin, `source: .Blood` root Grants, direct `tls` dependency with `tls.Unaudited` in examples/echo_bot.blood, examples direct `http` dependency; 57 tests pass with check/lint/build green.
 
 - send_attachment helper and roadmap/changelog refresh.
